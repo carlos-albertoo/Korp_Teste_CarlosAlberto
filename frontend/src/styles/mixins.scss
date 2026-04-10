@@ -1,0 +1,459 @@
+// ============================================================================
+// KORP - SCSS MIXINS REUTILIZÁVEIS
+// ============================================================================
+
+@use 'sass:color' as color;
+@import './variables.scss';
+
+// ============================================================================
+// FLEXBOX HELPERS
+// ============================================================================
+
+@mixin flex-center {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+@mixin flex-between {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+@mixin flex-start {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+}
+
+@mixin flex-end {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+@mixin flex-col {
+  display: flex;
+  flex-direction: column;
+}
+
+@mixin flex-col-center {
+  @include flex-col;
+  justify-content: center;
+  align-items: center;
+}
+
+@mixin gap($size) {
+  gap: $size;
+}
+
+// ============================================================================
+// GRID HELPERS
+// ============================================================================
+
+@mixin grid-auto($min-width: 250px) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax($min-width, 1fr));
+  gap: $spacing-md;
+}
+
+// ============================================================================
+// CARD STYLES
+// ============================================================================
+
+@mixin card-base {
+  background-color: $color-bg-primary;
+  border-radius: $border-radius-base;
+  border: 1px solid $color-border;
+  padding: $spacing-md;
+}
+
+@mixin card-elevated {
+  @include card-base;
+  box-shadow: $shadow-md;
+  transition: box-shadow $transition-base;
+
+  &:hover {
+    box-shadow: $shadow-lg;
+  }
+}
+
+@mixin card-outlined {
+  @include card-base;
+  border: 2px solid $color-border;
+}
+
+@mixin card-filled {
+  @include card-base;
+  background-color: $color-gray-50;
+  border: none;
+}
+
+// ============================================================================
+// BUTTONS
+// ============================================================================
+
+@mixin btn-base {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: $space-2;
+  padding: $space-3 $space-5;
+  font-family: $font-family-base;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+  border: none;
+  border-radius: $border-radius-base;
+  cursor: pointer;
+  transition: all $transition-base;
+  white-space: nowrap;
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  &:focus {
+    outline: none;
+  }
+}
+
+@mixin btn-primary {
+  @include btn-base;
+  background-color: $color-primary;
+  color: $color-white;
+
+  &:hover:not(:disabled) {
+    background-color: $color-primary-dark;
+    box-shadow: $shadow-md;
+  }
+
+  &:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+}
+
+@mixin btn-secondary {
+  @include btn-base;
+  background-color: $color-secondary;
+  color: $color-white;
+
+  &:hover:not(:disabled) {
+    background-color: $color-secondary-dark;
+    box-shadow: $shadow-md;
+  }
+
+  &:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+}
+
+@mixin btn-outline {
+  @include btn-base;
+  background-color: transparent;
+  color: $color-primary;
+  border: 2px solid $color-primary;
+
+  &:hover:not(:disabled) {
+    background-color: rgba($color-primary, 0.1);
+  }
+}
+
+@mixin btn-text {
+  @include btn-base;
+  background-color: transparent;
+  color: $color-primary;
+  padding: $space-2 $space-4;
+
+  &:hover:not(:disabled) {
+    background-color: rgba($color-primary, 0.1);
+  }
+}
+
+@mixin btn-danger {
+  @include btn-base;
+  background-color: $color-error;
+  color: $color-white;
+
+  &:hover:not(:disabled) {
+    background-color: color.adjust($color-error, $lightness: -10%);
+  }
+}
+
+@mixin btn-success {
+  @include btn-base;
+  background-color: $color-success;
+  color: $color-white;
+
+  &:hover:not(:disabled) {
+    background-color: color.adjust($color-success, $lightness: -10%);
+  }
+}
+
+// ============================================================================
+// FORM CONTROLS
+// ============================================================================
+
+@mixin form-input {
+  width: 100%;
+  padding: $space-3 $space-4;
+  font-family: $font-family-base;
+  font-size: $font-size-sm;
+  border: 1px solid $color-border;
+  border-radius: $border-radius-sm;
+  background-color: $color-bg-primary;
+  color: $color-text-primary;
+  transition: all $transition-base;
+
+  &:focus {
+    outline: none;
+    border-color: $color-primary;
+    box-shadow: 0 0 0 3px rgba($color-primary, 0.1);
+  }
+
+  &:disabled {
+    background-color: $color-gray-50;
+    color: $color-text-disabled;
+    cursor: not-allowed;
+  }
+
+  &::placeholder {
+    color: $color-text-disabled;
+  }
+}
+
+@mixin form-label {
+  display: block;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+  color: $color-text-primary;
+  margin-bottom: $space-2;
+}
+
+@mixin form-group {
+  @include flex-col;
+  gap: $space-2;
+  margin-bottom: $space-5;
+}
+
+// ============================================================================
+// TEXT & TYPOGRAPHY
+// ============================================================================
+
+@mixin text-truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@mixin text-clamp($lines: 2) {
+  display: -webkit-box;
+  -webkit-line-clamp: $lines;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+@mixin heading-1 {
+  font-size: $font-size-4xl;
+  font-weight: $font-weight-bold;
+  line-height: $line-height-tight;
+  color: $color-text-primary;
+}
+
+@mixin heading-2 {
+  font-size: $font-size-3xl;
+  font-weight: $font-weight-bold;
+  line-height: $line-height-tight;
+  color: $color-text-primary;
+}
+
+@mixin heading-3 {
+  font-size: $font-size-2xl;
+  font-weight: $font-weight-semibold;
+  line-height: $line-height-tight;
+  color: $color-text-primary;
+}
+
+@mixin heading-4 {
+  font-size: $font-size-lg;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+}
+
+@mixin body-text {
+  font-size: $font-size-base;
+  font-weight: $font-weight-regular;
+  line-height: $line-height-normal;
+  color: $color-text-primary;
+}
+
+@mixin small-text {
+  font-size: $font-size-sm;
+  font-weight: $font-weight-regular;
+  line-height: $line-height-normal;
+  color: $color-text-secondary;
+}
+
+// ============================================================================
+// BADGE & TAGS
+// ============================================================================
+
+@mixin badge-base {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-1;
+  padding: $space-1 $space-3;
+  font-size: $font-size-xs;
+  font-weight: $font-weight-medium;
+  border-radius: $border-radius-full;
+  border: none;
+}
+
+@mixin badge-primary {
+  @include badge-base;
+  background-color: rgba($color-primary, 0.2);
+  color: $color-primary;
+}
+
+@mixin badge-success {
+  @include badge-base;
+  background-color: rgba($color-success, 0.2);
+  color: $color-success;
+}
+
+@mixin badge-warning {
+  @include badge-base;
+  background-color: rgba($color-warning, 0.2);
+  color: $color-warning;
+}
+
+@mixin badge-error {
+  @include badge-base;
+  background-color: rgba($color-error, 0.2);
+  color: $color-error;
+}
+
+// ============================================================================
+// TABLE STYLES
+// ============================================================================
+
+@mixin table-base {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: $font-size-sm;
+
+  th {
+    padding: $space-4;
+    background-color: $color-gray-50;
+    color: $color-text-primary;
+    font-weight: $font-weight-semibold;
+    border-bottom: 2px solid $color-border;
+    text-align: left;
+  }
+
+  td {
+    padding: $space-3 $space-4;
+    border-bottom: 1px solid $color-border;
+    color: $color-text-primary;
+  }
+
+  tbody tr {
+    transition: background-color $transition-base;
+
+    &:hover {
+      background-color: $color-gray-50;
+    }
+  }
+}
+
+// ============================================================================
+// UTILITY MIXINS
+// ============================================================================
+
+@mixin visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+@mixin clearfix {
+  &::after {
+    content: '';
+    display: table;
+    clear: both;
+  }
+}
+
+@mixin scrollbar-custom {
+  &::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: $color-gray-100;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: $color-gray-400;
+    border-radius: 4px;
+
+    &:hover {
+      background: $color-gray-500;
+    }
+  }
+}
+
+@mixin focus-ring {
+  outline: 2px solid $color-primary;
+  outline-offset: 2px;
+}
+
+// ============================================================================
+// RESPONSIVE HELPERS
+// ============================================================================
+
+@mixin mobile-only {
+  @media (max-width: $breakpoint-md) {
+    @content;
+  }
+}
+
+@mixin tablet-up {
+  @media (min-width: $breakpoint-md) {
+    @content;
+  }
+}
+
+@mixin desktop-up {
+  @media (min-width: $breakpoint-lg) {
+    @content;
+  }
+}
+
+@mixin large-desktop-up {
+  @media (min-width: $breakpoint-xl) {
+    @content;
+  }
+}
+
+@mixin container-mobile {
+  width: 100%;
+  padding: 0 $space-4;
+
+  @include tablet-up {
+    padding: 0 $space-6;
+  }
+
+  @include desktop-up {
+    max-width: $breakpoint-lg;
+    margin: 0 auto;
+  }
+}

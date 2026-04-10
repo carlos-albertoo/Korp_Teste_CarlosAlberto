@@ -1,0 +1,62 @@
+<div class="produtos-container">
+
+  <!-- FORM SECTION -->
+  <mat-card class="form-section">
+    <h2>➕ Novo Produto</h2>
+    
+    <div class="form-group">
+      <label><strong>Descrição</strong></label>
+      <mat-form-field appearance="fill">
+        <mat-label>Ex: Teclado Mecânico</mat-label>
+        <input matInput [(ngModel)]="novoProduto.descricao">
+      </mat-form-field>
+    </div>
+
+    <div class="form-group">
+      <label><strong>Saldo Inicial</strong></label>
+      <mat-form-field appearance="fill">
+        <mat-label>Ex: 10</mat-label>
+        <input matInput type="number" [(ngModel)]="novoProduto.saldo">
+      </mat-form-field>
+    </div>
+
+    <button class="btn-submit" (click)="salvarProduto()">
+      ✓ Cadastrar Produto
+    </button>
+  </mat-card>
+
+  <!-- TABLE SECTION -->
+  <div class="table-section">
+    <h2>📊 Estoque Atual</h2>
+    
+    <div class="table-wrapper" *ngIf="produtos.length > 0">
+      <table mat-table [dataSource]="produtos">
+        
+        <ng-container matColumnDef="id">
+          <th mat-header-cell *matHeaderCellDef>Código</th>
+          <td mat-cell *matCellDef="let produto">{{ produto.id }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="descricao">
+          <th mat-header-cell *matHeaderCellDef>Descrição</th>
+          <td mat-cell *matCellDef="let produto">{{ produto.descricao }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="saldo">
+          <th mat-header-cell *matHeaderCellDef>Saldo em Estoque</th>
+          <td mat-cell *matCellDef="let produto">
+            <span class="badge badge-primary">{{ produto.saldo }} un.</span>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="colunasExibidas"></tr>
+        <tr mat-row *matRowDef="let row; columns: colunasExibidas;"></tr>
+      </table>
+    </div>
+
+    <div class="empty-state" *ngIf="produtos.length === 0">
+      <p>Nenhum produto cadastrado ainda</p>
+    </div>
+  </div>
+
+</div>

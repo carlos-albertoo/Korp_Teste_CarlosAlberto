@@ -1,0 +1,431 @@
+// ============================================================================
+// KORP - TEMA E ESTILOS GLOBAIS
+// ============================================================================
+
+@import './variables.scss';
+@import './mixins.scss';
+@use './components';
+
+// ============================================================================
+// RESET E BASE STYLES
+// ============================================================================
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: $font-family-base;
+  font-size: $font-size-base;
+  font-weight: $font-weight-regular;
+  line-height: $line-height-normal;
+  color: $color-text-primary;
+  background-color: $color-bg-secondary;
+  text-rendering: optimizeLegibility;
+
+  @include scrollbar-custom;
+}
+
+// ============================================================================
+// TYPOGRAPHY
+// ============================================================================
+
+h1 {
+  @include heading-1;
+}
+
+h2 {
+  @include heading-2;
+}
+
+h3 {
+  @include heading-3;
+}
+
+h4 {
+  @include heading-4;
+}
+
+h5,
+h6 {
+  font-size: $font-size-base;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+}
+
+p {
+  @include body-text;
+}
+
+small {
+  @include small-text;
+}
+
+a {
+  color: $color-primary;
+  text-decoration: none;
+  transition: color $transition-base;
+
+  &:hover {
+    color: $color-primary-dark;
+    text-decoration: underline;
+  }
+
+  &:focus {
+    @include focus-ring;
+  }
+}
+
+// ============================================================================
+// FORMS
+// ============================================================================
+
+input,
+select,
+textarea {
+  @include form-input;
+}
+
+label {
+  @include form-label;
+}
+
+// ============================================================================
+// TABLES
+// ============================================================================
+
+table {
+  @include table-base;
+}
+
+// ============================================================================
+// BUTTONS
+// ============================================================================
+
+button {
+  @include btn-base;
+
+  &.btn-primary {
+    @include btn-primary;
+  }
+
+  &.btn-secondary {
+    @include btn-secondary;
+  }
+
+  &.btn-outline {
+    @include btn-outline;
+  }
+
+  &.btn-text {
+    @include btn-text;
+  }
+
+  &.btn-danger {
+    @include btn-danger;
+  }
+
+  &.btn-success {
+    @include btn-success;
+  }
+}
+
+a.btn {
+  text-decoration: none;
+
+  &.btn-primary {
+    @include btn-primary;
+  }
+
+  &.btn-secondary {
+    @include btn-secondary;
+  }
+
+  &.btn-outline {
+    @include btn-outline;
+  }
+
+  &.btn-text {
+    @include btn-text;
+  }
+
+  &.btn-danger {
+    @include btn-danger;
+  }
+
+  &.btn-success {
+    @include btn-success;
+  }
+}
+
+// ============================================================================
+// LAYOUT UTILITIES
+// ============================================================================
+
+.container {
+  @include container-mobile;
+}
+
+.flex {
+  display: flex;
+}
+
+.flex-center {
+  @include flex-center;
+}
+
+.flex-between {
+  @include flex-between;
+}
+
+.flex-col {
+  @include flex-col;
+}
+
+.gap-sm {
+  @include gap($spacing-sm);
+}
+
+.gap-md {
+  @include gap($spacing-md);
+}
+
+.gap-lg {
+  @include gap($spacing-lg);
+}
+
+// ============================================================================
+// SPACING UTILITIES
+// ============================================================================
+
+.p-0 {
+  padding: $space-0;
+}
+.p-2 {
+  padding: $space-2;
+}
+.p-4 {
+  padding: $space-4;
+}
+.p-6 {
+  padding: $space-6;
+}
+.p-8 {
+  padding: $space-8;
+}
+
+.px-4 {
+  padding-left: $space-4;
+  padding-right: $space-4;
+}
+
+.py-4 {
+  padding-top: $space-4;
+  padding-bottom: $space-4;
+}
+
+.m-0 {
+  margin: $space-0;
+}
+.m-2 {
+  margin: $space-2;
+}
+.m-4 {
+  margin: $space-4;
+}
+.m-6 {
+  margin: $space-6;
+}
+.m-8 {
+  margin: $space-8;
+}
+
+// ============================================================================
+// CARD COMPONENTS
+// ============================================================================
+
+.card {
+  @include card-elevated;
+}
+
+.card-outlined {
+  @include card-outlined;
+}
+
+.card-filled {
+  @include card-filled;
+}
+
+.card-header {
+  @include flex-between;
+  margin-bottom: $space-4;
+  border-bottom: 1px solid $color-border;
+  padding-bottom: $space-4;
+
+  h2,
+  h3 {
+    margin: 0;
+  }
+}
+
+.card-body {
+  padding: $space-4;
+}
+
+.card-footer {
+  @include flex-between;
+  margin-top: $space-4;
+  border-top: 1px solid $color-border;
+  padding-top: $space-4;
+}
+
+// ============================================================================
+// BADGE STYLES
+// ============================================================================
+
+.badge {
+  @include badge-primary;
+}
+
+.badge-primary {
+  @include badge-primary;
+}
+
+.badge-success {
+  @include badge-success;
+}
+
+.badge-warning {
+  @include badge-warning;
+}
+
+.badge-error {
+  @include badge-error;
+}
+
+// ============================================================================
+// TEXT UTILITIES
+// ============================================================================
+
+.text-truncate {
+  @include text-truncate;
+}
+
+.text-clamp-2 {
+  @include text-clamp(2);
+}
+
+.text-primary {
+  color: $color-text-primary;
+}
+
+.text-secondary {
+  color: $color-text-secondary;
+}
+
+.text-muted {
+  color: $color-text-light;
+}
+
+.text-success {
+  color: $color-success;
+}
+
+.text-error {
+  color: $color-error;
+}
+
+.text-warning {
+  color: $color-warning;
+}
+
+// ============================================================================
+// SECTION & PAGE STYLES
+// ============================================================================
+
+main {
+  background-color: $color-bg-secondary;
+  min-height: calc(100vh - 64px);
+}
+
+section {
+  padding: $spacing-lg;
+
+  @include mobile-only {
+    padding: $spacing-md;
+  }
+}
+
+// ============================================================================
+// RESPONSIVE ADJUSTMENTS
+// ============================================================================
+
+@include mobile-only {
+  body {
+    font-size: $font-size-sm;
+  }
+
+  h1 {
+    font-size: $font-size-2xl;
+  }
+
+  h2 {
+    font-size: $font-size-xl;
+  }
+
+  .container {
+    padding: 0 $space-4;
+  }
+}
+
+// ============================================================================
+// DARK MODE (Future enhancement)
+// ============================================================================
+
+html.dark-mode {
+  background-color: $color-gray-900;
+  color: $color-white;
+
+  body {
+    background-color: $color-gray-900;
+    color: $color-white;
+  }
+
+  .card {
+    background-color: $color-gray-800;
+    border-color: $color-gray-700;
+  }
+
+  input,
+  select,
+  textarea {
+    background-color: $color-gray-800;
+    color: $color-white;
+    border-color: $color-gray-700;
+
+    &::placeholder {
+      color: $color-gray-500;
+    }
+  }
+
+  table th {
+    background-color: $color-gray-800;
+    border-color: $color-gray-700;
+  }
+
+  table td {
+    border-color: $color-gray-700;
+  }
+
+  tbody tr:hover {
+    background-color: $color-gray-800;
+  }
+}

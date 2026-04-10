@@ -1,0 +1,394 @@
+/* ============================================================================
+   KORP - COMPONENTES REUTILIZÁVEIS (PARTIALS)
+   ============================================================================ */
+
+@import './variables.scss';
+@import './mixins.scss';
+
+// ============================================================================
+// ALERTS / STATUS MESSAGES
+// ============================================================================
+
+.alert {
+  padding: $spacing-md;
+  border-radius: $border-radius-base;
+  border-left: 4px solid;
+  display: flex;
+  gap: $space-3;
+  align-items: flex-start;
+
+  &.alert-success {
+    background-color: rgba($color-success, 0.1);
+    border-color: $color-success;
+    color: $color-success;
+  }
+
+  &.alert-error {
+    background-color: rgba($color-error, 0.1);
+    border-color: $color-error;
+    color: $color-error;
+  }
+
+  &.alert-warning {
+    background-color: rgba($color-warning, 0.1);
+    border-color: $color-warning;
+    color: $color-warning;
+  }
+
+  &.alert-info {
+    background-color: rgba($color-info, 0.1);
+    border-color: $color-info;
+    color: $color-info;
+  }
+
+  .alert-icon {
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  .alert-content {
+    flex: 1;
+  }
+
+  .alert-title {
+    font-weight: $font-weight-semibold;
+    margin-bottom: $space-1;
+  }
+
+  .alert-message {
+    font-size: $font-size-sm;
+    margin: 0;
+  }
+}
+
+// ============================================================================
+// LOADING STATES
+// ============================================================================
+
+.spinner {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  border: 3px solid rgba(0, 0, 0, 0.1);
+  border-top-color: $color-primary;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    $color-gray-200 25%,
+    $color-gray-100 50%,
+    $color-gray-200 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 2s infinite;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+// ============================================================================
+// PAGINATION
+// ============================================================================
+
+.pagination {
+  @include flex-center;
+  gap: $space-2;
+  margin-top: $spacing-lg;
+
+  .page-item {
+    display: inline-flex;
+
+    & button,
+    & a {
+      @include btn-base;
+      background-color: $color-bg-primary;
+      color: $color-primary;
+      border: 1px solid $color-border;
+      min-width: 36px;
+      height: 36px;
+      padding: 0;
+
+      &:hover:not(:disabled) {
+        background-color: $color-gray-50;
+        border-color: $color-primary;
+      }
+
+      &.active {
+        background-color: $color-primary;
+        color: $color-white;
+        border-color: $color-primary;
+      }
+
+      &:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+    }
+  }
+}
+
+// ============================================================================
+// BREADCRUMB
+// ============================================================================
+
+.breadcrumb {
+  @include flex-start;
+  gap: $space-2;
+  font-size: $font-size-sm;
+  margin-bottom: $spacing-lg;
+
+  .breadcrumb-item {
+    @include flex-center;
+    gap: $space-2;
+
+    &::after {
+      content: '/';
+      color: $color-text-secondary;
+    }
+
+    &:last-child {
+      &::after {
+        content: '';
+      }
+
+      color: $color-text-primary;
+      font-weight: $font-weight-medium;
+    }
+
+    a {
+      color: $color-primary;
+
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+  }
+}
+
+// ============================================================================
+// TABS
+// ============================================================================
+
+.tabs {
+  @include flex-start;
+  border-bottom: 2px solid $color-border;
+  gap: $space-4;
+  margin-bottom: $spacing-lg;
+
+  .tab {
+    padding: $space-3 $space-4;
+    cursor: pointer;
+    color: $color-text-secondary;
+    border-bottom: 3px solid transparent;
+    transition: all $transition-base;
+    font-weight: $font-weight-medium;
+
+    &:hover {
+      color: $color-text-primary;
+    }
+
+    &.active {
+      color: $color-primary;
+      border-bottom-color: $color-primary;
+    }
+  }
+}
+
+// ============================================================================
+// DROPDOWN / MENU
+// ============================================================================
+
+.dropdown-menu {
+  background-color: $color-bg-primary;
+  border: 1px solid $color-border;
+  border-radius: $border-radius-base;
+  box-shadow: $shadow-lg;
+  z-index: $z-dropdown;
+  min-width: 200px;
+  padding: $space-2 0;
+
+  .menu-item {
+    padding: $space-3 $space-5;
+    cursor: pointer;
+    transition: background-color $transition-base;
+    font-size: $font-size-sm;
+
+    &:hover {
+      background-color: $color-gray-50;
+    }
+
+    &.active {
+      background-color: rgba($color-primary, 0.1);
+      color: $color-primary;
+    }
+
+    &[disabled] {
+      opacity: 0.5;
+      cursor: not-allowed;
+
+      &:hover {
+        background-color: transparent;
+      }
+    }
+  }
+
+  .divider {
+    height: 1px;
+    background-color: $color-border;
+    margin: $space-1 0;
+  }
+}
+
+// ============================================================================
+// MODAL / DIALOG
+// ============================================================================
+
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: $z-modal-backdrop;
+}
+
+.modal {
+  background-color: $color-bg-primary;
+  border-radius: $border-radius-lg;
+  box-shadow: $shadow-2xl;
+  z-index: $z-modal;
+  max-width: 500px;
+  width: 90%;
+  max-height: 90vh;
+  overflow-y: auto;
+  animation: modalSlideIn $transition-base;
+
+  .modal-header {
+    padding: $spacing-md;
+    border-bottom: 1px solid $color-border;
+    @include flex-between;
+
+    h2 {
+      margin: 0;
+      @include heading-3;
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      font-size: 24px;
+      cursor: pointer;
+      color: $color-text-secondary;
+
+      &:hover {
+        color: $color-text-primary;
+      }
+    }
+  }
+
+  .modal-body {
+    padding: $spacing-md;
+  }
+
+  .modal-footer {
+    padding: $spacing-md;
+    border-top: 1px solid $color-border;
+    @include flex-end;
+    gap: $space-3;
+  }
+}
+
+@keyframes modalSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+// ============================================================================
+// TOOLTIP
+// ============================================================================
+
+.tooltip-trigger {
+  position: relative;
+  cursor: help;
+  border-bottom: 1px dotted $color-primary;
+}
+
+.tooltip {
+  position: absolute;
+  background-color: $color-gray-900;
+  color: $color-white;
+  padding: $space-2 $space-3;
+  border-radius: $border-radius-sm;
+  font-size: $font-size-xs;
+  white-space: nowrap;
+  z-index: $z-tooltip;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: all $transition-base;
+
+  &.top {
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%) translateY(-5px);
+  }
+
+  &.show {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+
+// ============================================================================
+// PROGRESS BAR
+// ============================================================================
+
+.progress {
+  width: 100%;
+  height: 6px;
+  background-color: $color-gray-200;
+  border-radius: $border-radius-full;
+  overflow: hidden;
+
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, $color-primary, $color-primary-dark);
+    border-radius: $border-radius-full;
+    transition: width $transition-base;
+  }
+}
+
+// ============================================================================
+// DIVIDER
+// ============================================================================
+
+.divider {
+  height: 1px;
+  background-color: $color-border;
+  margin: $spacing-md 0;
+
+  &.vertical {
+    width: 1px;
+    height: auto;
+    margin: 0 $spacing-md;
+  }
+}

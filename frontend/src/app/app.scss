@@ -1,0 +1,205 @@
+/* ============================================================================
+   APP COMPONENT - LAYOUT PRINCIPAL E BARRA SUPERIOR
+   ============================================================================ */
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.app-toolbar {
+  background-color: #ffffff; 
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05); 
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  padding: 15px 30px;
+  border-bottom: 2px solid #0066cc;
+  position: fixed; 
+  top: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  box-sizing: border-box; 
+}
+
+.toolbar-title {
+  color: #1a1a1a;
+  font-weight: 800;
+  font-size: 24px;
+  letter-spacing: -0.5px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.toolbar-spacer {
+  flex: 1 1 auto;
+}
+
+.app-main {
+  flex: 1;
+  overflow-y: auto;
+  margin-top: 70px; 
+}
+
+.nav-buttons {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+
+  a, button {
+    background: transparent;
+    color: #666666; 
+    font-weight: 600;
+    font-size: 17px;
+    padding: 10px 24px;
+    border: none;
+    border-radius: 50px; 
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    text-decoration: none; 
+    display: flex;
+    align-items: center;
+    gap: 8px; 
+
+    &:hover {
+      background-color: #f0f6ff; 
+      color: #0066cc; 
+    }
+
+    &.active, &.active-link {
+      background-color: #0066cc; 
+      color: #ffffff; 
+      box-shadow: 0 6px 15px rgba(0, 102, 204, 0.35); 
+      transform: translateY(-2px); 
+    }
+
+    &:active {
+      transform: scale(0.95) !important; 
+      box-shadow: 0 2px 5px rgba(0, 102, 204, 0.2) !important; 
+      transition: all 0.1s ease; 
+    }
+  }
+}
+
+/* ============================================================================
+   MENU HAMBÚRGUER E RESPONSIVIDADE
+   ============================================================================ */
+
+/* Esconde o hambúrguer e o menu gaveta no Computador */
+.hamburger-btn, .mobile-menu {
+  display: none;
+}
+
+/* Mostra o texto longo no Computador */
+.hide-mobile {
+  display: inline;
+}
+
+/* REGRAS APENAS PARA CELULAR (Telas menores que 768px) */
+@media (max-width: 768px) {
+  
+  /* 1. Esconde os botões normais e a parte longa do título */
+  .nav-buttons, .hide-mobile {
+    display: none !important;
+  }
+
+  /* 2. Diminui um pouco o título para caber ao lado do botão */
+  .toolbar-title {
+    font-size: 18px;
+  }
+
+  /* 3. Estiliza e Mostra o ícone do Hambúrguer */
+  .hamburger-btn {
+    display: flex;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    z-index: 100;
+    flex-direction: column;
+    gap: 6px;
+    margin-right: 15px; 
+
+    span {
+      display: block;
+      width: 28px;
+      height: 3px;
+      background-color: #1a1a1a;
+      border-radius: 4px;
+      transition: all 0.3s ease-in-out;
+    }
+
+    &.active {
+      span:nth-child(1) {
+        transform: translateY(9px) rotate(45deg);
+        background-color: #0066cc;
+      }
+      span:nth-child(2) {
+        opacity: 0;
+      }
+      span:nth-child(3) {
+        transform: translateY(-9px) rotate(-45deg);
+        background-color: #0066cc;
+      }
+    }
+  }
+
+  /* 4. Estiliza o menu gaveta que desce ao clicar */
+  .mobile-menu {
+    display: flex;
+    flex-direction: column;
+    background-color: #ffffff;
+    position: fixed; 
+    top: 65px; 
+    left: 0;
+    width: 100%;
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+    transform: translateY(-150%);
+    transition: transform 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+    z-index: 9; 
+    padding: 10px 0;
+    opacity: 0;
+
+    &.open {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    a {
+      padding: 15px 30px;
+      color: #333333;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 16px;
+      border-bottom: 1px solid #f4f7f6;
+      transition: all 0.2s ease;
+
+      &.active, &:active {
+        color: #0066cc;
+        background-color: #f0f6ff;
+        border-left: 5px solid #0066cc;
+        padding-left: 25px;
+      }
+    }
+  }
+}
+
+/* ========== RODAPÉ ========== */
+.app-footer {
+  background-color: #1a1a1a;
+  color: #ffffff;
+  text-align: center;
+  padding: 25px 30px;
+  margin-top: auto;
+  border-top: 2px solid #0066cc;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+  
+  p {
+    margin: 0;
+    color: #ffffff;
+  }
+}

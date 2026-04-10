@@ -1,0 +1,182 @@
+/* ============================================================================
+   PRODUTOS PAGE - ESTOQUE E CADASTRO
+   ============================================================================ */
+
+@import 'variables';
+@import 'mixins';
+
+.produtos-container {
+  @include flex-start;
+  gap: $spacing-lg;
+  align-items: stretch;
+
+  @include mobile-only {
+    @include flex-col;
+  }
+}
+
+/* ========== FORM SECTION ========== */
+.form-section {
+  @include card-elevated;
+  width: 30%;
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-md;
+
+  @include mobile-only {
+    width: 100%;
+  }
+
+  h2 {
+    @include heading-3;
+    margin: 0;
+    color: $color-text-primary;
+    border-bottom: 3px solid $color-primary;
+    padding-bottom: $space-3;
+  }
+}
+
+.form-group {
+  @include form-group;
+
+  .mat-form-field {
+    width: 100%;
+  }
+}
+
+.btn-submit {
+  background-color: #0066cc;
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 16px;
+  padding: 14px 32px; 
+  
+  /* 🚨 A FORÇA BRUTA PARA O TAMANHO AQUI 🚨 */
+  width: max-content !important; /* Força a largura ser apenas o tamanho do texto */
+  align-self: flex-start !important; /* Força ir para a esquerda */
+  margin-top: 15px; /* Dá um respiro do campo de cima */
+  
+  border: none;
+  border-radius: 50px;
+  cursor: pointer;
+  box-shadow: 0 6px 15px rgba(0, 102, 204, 0.3);
+  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  /* Hover state */
+  &:hover {
+    background-color: #0052a3;
+    box-shadow: 0 8px 20px rgba(0, 102, 204, 0.5);
+    transform: translateY(-2px);
+  }
+
+  /* Active/Clicked state */
+  &:active {
+    background-color: #003d7a;
+    box-shadow: 0 4px 10px rgba(0, 102, 204, 0.3);
+    transform: translateY(0);
+  }
+}
+
+/* ========== TABLE SECTION ========== */
+.table-section {
+  @include card-elevated;
+  width: 70%;
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-md;
+
+  @include mobile-only {
+    width: 100%;
+  }
+
+  h2 {
+    @include heading-3;
+    margin: 0;
+    color: $color-text-primary;
+    border-bottom: 3px solid $color-secondary;
+    padding-bottom: $space-3;
+  }
+}
+
+.table-wrapper {
+  overflow-x: auto;
+  border-radius: $border-radius-base;
+
+  table {
+    @include table-base;
+    margin: 0;
+
+    th {
+      background: linear-gradient(135deg, $color-gray-100, $color-gray-50);
+      color: $color-text-primary;
+      font-weight: $font-weight-semibold;
+      text-transform: uppercase;
+      font-size: $font-size-xs;
+      letter-spacing: 0.5px;
+      padding: $space-4;
+    }
+
+    td {
+      padding: $space-4;
+      color: $color-text-primary;
+
+      &:first-child {
+        font-weight: $font-weight-semibold;
+        color: $color-primary;
+      }
+    }
+
+    tbody tr {
+      transition: all $transition-base;
+
+      &:hover {
+        background-color: rgba($color-primary, 0.05);
+        box-shadow: inset 3px 0 $color-primary;
+      }
+    }
+  }
+}
+
+.empty-state {
+  @include flex-col-center;
+  padding: $spacing-lg;
+  color: $color-text-secondary;
+  text-align: center;
+  min-height: 200px;
+
+  &::before {
+    content: '📦';
+    font-size: 48px;
+    margin-bottom: $space-4;
+  }
+
+  p {
+    margin: 0;
+    font-size: $font-size-lg;
+  }
+}
+
+/* ========== RESPONSIVE ADJUSTMENTS ========== */
+@include mobile-only {
+  .produtos-container {
+    gap: $spacing-md;
+  }
+
+  .form-section,
+  .table-section {
+    width: 100%;
+  }
+
+  .table-wrapper {
+    font-size: $font-size-xs;
+
+    table th,
+    table td {
+      padding: $space-3;
+    }
+  }
+}

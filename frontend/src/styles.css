@@ -1,0 +1,46 @@
+/* ============================================================================
+   KORP - ESTILOS GLOBAIS
+   ============================================================================ */
+
+/* Import do sistema de temas e variáveis */
+@use './styles/theme';
+
+/* ============================================================================
+   INTEGRAÇÕES COM ANGULAR MATERIAL
+   ============================================================================ */
+
+/* Material Design 3 é importado automaticamente via material-theme.scss */
+
+/* ============================================================================
+   FIXES E AJUSTES ESPECÍFICOS
+   ============================================================================ */
+
+/* Garante que Angular Material funcione bem com o tema */
+html,
+body {
+  height: 100%;
+}
+
+app-root {
+  display: block;
+  min-height: 100vh;
+}
+
+/* Scrollbar customizada */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #888;
+  border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #555;
+}

@@ -1,0 +1,65 @@
+<div class="nf-container">
+  <mat-card class="nf-card">
+    
+    <!-- HEADER COM NÚMERO DA NOTA -->
+    <div class="nf-header">
+      <h2>📄 Emissão de Nota Fiscal</h2>
+      <div class="nf-number-badge">
+        Nº {{ numeroNota || 'Gerando...' }}
+      </div>
+    </div>
+
+    <!-- ADICIONAR ITENS -->
+    <div class="add-items-section">
+      <h3>➕ Adicionar Itens</h3>
+      <div class="add-items-form">
+        <mat-form-field appearance="fill" class="product-select">
+          <mat-label>Selecione o Produto</mat-label>
+          <mat-select [(ngModel)]="produtoSelecionadoId">
+            <mat-option *ngFor="let p of produtos" [value]="p.id">
+              {{p.descricao}} (Saldo: {{p.saldo}})
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="fill" class="quantity-input">
+          <mat-label>Quantidade</mat-label>
+          <input matInput type="number" [(ngModel)]="quantidadeSelecionada">
+        </mat-form-field>
+
+        <button class="btn-add" (click)="adicionarItem()">
+          ✓ Adicionar
+        </button>
+      </div>
+    </div>
+
+    <!-- LISTA DE ITENS -->
+    <div class="items-list-section" *ngIf="itensCarrinho.length > 0">
+      <h3>🛒 Itens da Nota</h3>
+      <mat-list>
+        <mat-list-item *ngFor="let item of itensCarrinho">
+          <span matListItemTitle>{{ getDescricaoProduto(item.produtoId) }}</span>
+          <span matListItemLine>Quantidade: {{ item.quantidade }}</span>
+        </mat-list-item>
+      </mat-list>
+    </div>
+
+    <div class="items-list-section" *ngIf="itensCarrinho.length === 0">
+      <div class="items-empty">
+        <p>Nenhum item adicionado à nota fiscal</p>
+      </div>
+    </div>
+
+    <!-- BOTÃO DE EMISSÃO -->
+    <div class="actions-section">
+      <button class="btn-submit" 
+              (click)="finalizarNota()"
+              [disabled]="itensCarrinho.length === 0 || estaCarregando">
+        
+        <span *ngIf="!estaCarregando">✓ Emitir Nota e Imprimir</span>
+        <span class="loading-text" *ngIf="estaCarregando">Processando emissão...</span>
+        
+      </button>
+    </div>
+  </mat-card>
+</div>
