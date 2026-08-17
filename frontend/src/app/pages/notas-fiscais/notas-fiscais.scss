@@ -164,6 +164,34 @@
     color: $color-text-primary;
   }
 
+  .item-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    margin-left: auto;
+  }
+
+  .btn-item-action {
+    border: none;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .btn-edit-item {
+    background-color: #dbeafe;
+    color: #1d4ed8;
+  }
+
+  .btn-delete-item {
+    background-color: #fee2e2;
+    color: #b91c1c;
+  }
+
   .items-empty {
     @include flex-col-center;
     padding: $spacing-lg;
@@ -221,7 +249,7 @@
   padding: 15px 30px;
   width: 100%;
   border: none;
-  border-radius: 50px; /* Formato pílula */
+  border-radius: 50px;
   min-height: 50px;
   cursor: pointer;
   box-shadow: 0 6px 15px rgba(0, 102, 204, 0.3);
@@ -230,16 +258,14 @@
   align-items: center;
   justify-content: center;
 
-  /* Efeito de Elevação */
   &:hover:not(:disabled) {
     background-color: #0052a3;
     box-shadow: 0 8px 20px rgba(0, 102, 204, 0.4);
     transform: translateY(-2px);
   }
 
-  /* Efeito de Clique (Afundar) */
   &:active:not(:disabled) {
-    transform: scale(0.98); /* Encolhe um pouquinho menos porque o botão é largo */
+    transform: scale(0.98);
     box-shadow: 0 2px 5px rgba(0, 102, 204, 0.2);
     transition: all 0.1s ease;
   }
@@ -256,6 +282,200 @@
   &.loading {
     pointer-events: none;
   }
+}
+
+.btn-cancel {
+  background-color: #e2e8f0;
+  color: #1f2937;
+  border: none;
+  border-radius: 10px;
+  padding: 12px 18px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.list-section {
+  margin-top: 24px;
+
+  h3 {
+    margin-bottom: 12px;
+    color: $color-text-primary;
+  }
+}
+
+.search-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+
+  input {
+    flex: 1;
+    min-width: 220px;
+    height: 42px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 0 12px;
+    font-size: 14px;
+    outline: none;
+
+    &:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+  }
+}
+
+.btn-search,
+.btn-clear,
+.page-nav,
+.page-number {
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: 700;
+  transition: all 0.2s ease;
+}
+
+.btn-search,
+.page-nav {
+  background: linear-gradient(135deg, #0d6efd, #2563eb);
+  color: white;
+  padding: 10px 16px;
+}
+
+.btn-clear {
+  background: #e2e8f0;
+  color: #0f172a;
+  padding: 10px 16px;
+}
+
+.table-wrapper {
+  overflow-x: auto;
+  border: 1px solid $color-border;
+  border-radius: $border-radius-base;
+}
+
+.notes-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+
+  th,
+  td {
+    padding: 12px 14px;
+    text-align: left;
+    border-bottom: 1px solid $color-border;
+  }
+
+  th {
+    background: #f8fafc;
+    color: $color-text-primary;
+    font-weight: 700;
+  }
+}
+
+.actions-cell {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.btn-action {
+  border: none;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-edit {
+  background-color: #dbeafe;
+  color: #1d4ed8;
+}
+
+.btn-delete {
+  background-color: #fee2e2;
+  color: #b91c1c;
+}
+
+.pagination-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+
+.page-numbers {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.page-number {
+  min-width: 36px;
+  height: 36px;
+  background: #f8fafc;
+  border: 1px solid #dbe2ea;
+  color: #0f172a;
+
+  &.active {
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    color: #fff;
+    border-color: #1d4ed8;
+  }
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 20px;
+}
+
+.modal-card {
+  width: min(620px, 100%);
+  background: #fff;
+  border-radius: 18px;
+  box-shadow: 0 28px 70px rgba(15, 23, 42, 0.28);
+  padding: 20px;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+
+  h3 {
+    margin: 0;
+  }
+}
+
+.btn-close {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: none;
+  background: #e2e8f0;
+  font-size: 28px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.modal-body {
+  margin-bottom: 0;
+}
+
+.modal-actions {
+  margin-top: 12px;
 }
 
 .loading-text {
@@ -315,4 +535,197 @@
     font-size: $font-size-base;
     min-height: 44px;
   }
+}
+
+/* ========== SUCCESS ANIMATION ========== */
+@keyframes pulse-success {
+  0%,100% {
+    transform: scale(1);
+    box-shadow: 0 6px 15px rgba(16, 185, 129, 0.3);
+  }
+  50% {
+    transform: scale(1.05);
+    box-shadow: 0 8px 25px rgba(16, 185, 129, 0.5);
+  }
+}
+
+@keyframes slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.btn-emitido {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  color: #ffffff;
+  box-shadow: 0 8px 20px rgba(16, 185, 129, 0.4);
+  animation: pulse-success 0.6s cubic-bezier(0.25, 0.8, 0.25, 1);
+  position: relative;
+  overflow: hidden;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.3) 0%, transparent 70%);
+    animation: slide-up 0.6s ease-out forwards;
+  }
+
+  .success-text {
+    position: relative;
+    z-index: 1;
+    animation: slide-up 0.4s ease-out;
+  }
+
+  &:hover:not(:disabled),
+  &:active:not(:disabled) {
+    box-shadow: 0 8px 20px rgba(16, 185, 129, 0.4);
+  }
+}
+
+/* ========== PRINT TEMPLATE ========== */
+.print-container { display: none; }
+
+.invoice-paper {
+  padding: 40px;
+  background: white;
+  color: #000;
+  font-family: Arial, sans-serif;
+  line-height: 1.6;
+  width: 100%;
+}
+
+.invoice-header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 30px;
+  padding-bottom: 20px;
+  border-bottom: 3px solid #000;
+
+  .company-info h1 { margin: 0 0 5px 0; font-size: 24px; color: #0066cc; }
+  .company-info p { margin: 2px 0; font-size: 12px; color: #333; }
+  .company-info .address { margin-top: 8px; font-size: 11px; font-weight: bold; }
+  
+  .invoice-title { text-align: right; }
+  .invoice-title h2 { margin: 0; font-size: 28px; font-weight: bold; }
+  .invoice-title .invoice-number {
+    margin: 8px 0 0 0;
+    font-size: 14px;
+    font-weight: bold;
+    color: #0066cc;
+    background: #f0f0f0;
+    padding: 5px 10px;
+    display: inline-block;
+    border-radius: 4px;
+  }
+}
+
+.divider { height: 2px; background: #000; margin: 20px 0; }
+
+.invoice-info {
+  margin-bottom: 20px;
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+
+  .info-col label { display: block; font-weight: bold; font-size: 12px; margin-bottom: 4px; }
+  .info-col span { font-size: 13px; color: #333; }
+  .status-badge { background: #e8f5e9; color: #2e7d32; padding: 4px 12px; border-radius: 12px; font-weight: bold; font-size: 12px; display: inline-block; }
+}
+
+.invoice-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 20px 0;
+  font-size: 12px;
+
+  thead {
+    background: #f5f5f5;
+    border-top: 2px solid #000;
+    border-bottom: 2px solid #000;
+  }
+  
+  th { padding: 10px; text-align: left; font-weight: bold; }
+  td { padding: 8px 10px; color: #333; }
+  tbody tr:nth-child(even) { background: #fafafa; }
+  tbody tr { border-bottom: 1px solid #e0e0e0; }
+  .col-id { width: 80px; }
+  .col-qty { width: 100px; text-align: center; font-weight: 500; }
+}
+
+.invoice-summary {
+  margin: 20px 0;
+  padding: 15px;
+  background: #f9f9f9;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+}
+
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  margin: 8px 0;
+  font-weight: 600;
+}
+
+.summary-row strong { color: #0066cc; font-size: 14px; }
+
+.invoice-footer {
+  margin-top: 30px;
+  padding-top: 20px;
+  border-top: 2px solid #000;
+  text-align: center;
+  font-size: 11px;
+  color: #666;
+}
+
+.footer-message { font-size: 12px; font-weight: bold; color: #0066cc; margin-top: 10px; }
+
+/* ========== PRINT MEDIA QUERY ========== */
+@media print {
+  body, html { margin: 0; padding: 0; background: white; }
+  
+  /* 1. O 'visibility: hidden' mantém os buracos na página. 
+        Para remover o rodapé/header de vez, use 'display: none'.
+        Substitua '.menu-inferior' pela classe real do seu menu! */
+  header, footer, nav, .menu-inferior { 
+    display: none !important; 
+  }
+
+  * { visibility: hidden; }
+  .print-container, .print-container * { visibility: visible; }
+  
+  .print-container {
+    display: flex !important;
+    justify-content: center !important; /* Isso centraliza horizontalmente! */
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    margin: 0;
+    padding: 20px 0; /* Dá um respiro no topo da página */
+    background: white;
+  }
+
+  .invoice-paper { 
+    box-shadow: none !important; 
+    page-break-inside: avoid; 
+    width: 100%;
+    max-width: 800px; /* Impede que a nota estique e ocupe a folha toda */
+    margin: 0 auto; /* Reforça a centralização */
+  }
+
+  /* 2. CUIDADO AQUI: Removi o 'mat-card' dessa linha. 
+        Se a sua nota fiscal estiver usando um <mat-card>, 
+        aquela sua regra anterior faria a nota inteira desaparecer na impressão! */
+  .nf-container, .nf-card { display: none !important; }
 }

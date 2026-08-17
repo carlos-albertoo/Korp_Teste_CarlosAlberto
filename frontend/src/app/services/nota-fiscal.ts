@@ -11,6 +11,7 @@ export interface NotaFiscal {
   id?: number;
   numeroNota: string;
   dataEmissao?: string;
+  status?: number | string;
   itens: ItemNota[];
 }
 
@@ -18,7 +19,6 @@ export interface NotaFiscal {
   providedIn: 'root'
 })
 export class NotaFiscalService {
-  // ATENÇÃO: Troque pela porta da sua BillingAPI (ex: 5001, 5182, etc)
   private apiUrl = 'http://localhost:5182/api/notafiscal';
 
   constructor(private http: HttpClient) { }
@@ -29,5 +29,21 @@ export class NotaFiscalService {
 
   listarNotas(): Observable<NotaFiscal[]> {
     return this.http.get<NotaFiscal[]>(this.apiUrl);
+  }
+
+  buscarNota(id: number): Observable<NotaFiscal> {
+    return this.http.get<NotaFiscal>(`${this.apiUrl}/${id}`);
+  }
+
+  atualizarNota(id: number, nota: NotaFiscal): Observable<NotaFiscal> {
+    return this.http.put<NotaFiscal>(`${this.apiUrl}/${id}`, nota);
+  }
+
+  excluirNota(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/${id}`);
+  }
+
+  imprimirNota(id: number): Observable<NotaFiscal> {
+    return this.http.post<NotaFiscal>(`${this.apiUrl}/${id}/imprimir`, {});
   }
 }

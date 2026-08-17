@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, throwError } from 'rxjs';
+import { switchMap } from 'rxjs/operators';
 
-// Definimos como é o "molde" do produto no frontend
 export interface Produto {
   id?: number;
   descricao: string;
@@ -13,18 +13,44 @@ export interface Produto {
   providedIn: 'root'
 })
 export class ProdutoService {
-  // ATENÇÃO: Troque o 5182 pela porta exata que aparece no seu terminal do C#
   private apiUrl = 'http://localhost:5197/api/produtos';
 
   constructor(private http: HttpClient) { }
 
-  // Busca a lista de produtos (Uso do RxJS)
   getProdutos(): Observable<Produto[]> {
     return this.http.get<Produto[]>(this.apiUrl);
   }
 
-  // Envia um novo produto para o backend
+  getProduto(id: number): Observable<Produto> {
+    return this.http.get<Produto>(`${this.apiUrl}/${id}`);
+  }
+
   cadastrarProduto(produto: Produto): Observable<Produto> {
     return this.http.post<Produto>(this.apiUrl, produto);
+  }
+
+  atualizarProduto(id: number, produto: Produto): Observable<Produto> {
+    return this.http.put<Produto>(`${this.apiUrl}/${id}`, produto);
+  }
+
+  excluirProduto(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/${id}`);
+  }
+
+  ajustarSaldo(id: number, quantidade: number): Observable<Produto> {
+    return this.http.get<Produto>(`${this.apiUrl}/${id}`).pipe(
+      switchMap((produtoAtual) => {
+        const novoSaldo = produtoAtual.saldo + quantidade;
+
+        if (novoSaldo < 0) {
+          return throwError(() => new Error('Saldo insuficiente para esta operação.'));
+        }
+
+        return this.http.put<Produto>(`${this.apiUrl}/${id}`, {
+          ...produtoAtual,
+          saldo: novoSaldo,
+        });
+      })
+    );
   }
 }

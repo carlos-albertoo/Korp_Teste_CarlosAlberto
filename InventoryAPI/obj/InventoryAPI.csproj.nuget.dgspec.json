@@ -1,20 +1,20 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\Carlos Alberto\\Desktop\\Korp_Teste_CarlosAlberto\\InventoryAPI\\InventoryAPI.csproj": {}
+    "C:\\Users\\Carlos\\Desktop\\korp_ teste_16-08-26\\Korp_Teste_CarlosAlberto\\InventoryAPI\\InventoryAPI.csproj": {}
   },
   "projects": {
-    "C:\\Users\\Carlos Alberto\\Desktop\\Korp_Teste_CarlosAlberto\\InventoryAPI\\InventoryAPI.csproj": {
+    "C:\\Users\\Carlos\\Desktop\\korp_ teste_16-08-26\\Korp_Teste_CarlosAlberto\\InventoryAPI\\InventoryAPI.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\Carlos Alberto\\Desktop\\Korp_Teste_CarlosAlberto\\InventoryAPI\\InventoryAPI.csproj",
+        "projectUniqueName": "C:\\Users\\Carlos\\Desktop\\korp_ teste_16-08-26\\Korp_Teste_CarlosAlberto\\InventoryAPI\\InventoryAPI.csproj",
         "projectName": "InventoryAPI",
-        "projectPath": "C:\\Users\\Carlos Alberto\\Desktop\\Korp_Teste_CarlosAlberto\\InventoryAPI\\InventoryAPI.csproj",
-        "packagesPath": "C:\\Users\\Carlos Alberto\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\Carlos Alberto\\Desktop\\Korp_Teste_CarlosAlberto\\InventoryAPI\\obj\\",
+        "projectPath": "C:\\Users\\Carlos\\Desktop\\korp_ teste_16-08-26\\Korp_Teste_CarlosAlberto\\InventoryAPI\\InventoryAPI.csproj",
+        "packagesPath": "C:\\Users\\Carlos\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\Carlos\\Desktop\\korp_ teste_16-08-26\\Korp_Teste_CarlosAlberto\\InventoryAPI\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
-          "C:\\Users\\Carlos Alberto\\AppData\\Roaming\\NuGet\\NuGet.Config"
+          "C:\\Users\\Carlos\\AppData\\Roaming\\NuGet\\NuGet.Config"
         ],
         "originalTargetFrameworks": [
           "net9.0"
@@ -90,7 +90,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.305/PortableRuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.317/PortableRuntimeIdentifierGraph.json"
         }
       }
     }

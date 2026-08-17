@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, Pipe, PipeTransform } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { NotaFiscalService, NotaFiscal, ItemNota } from '../../services/nota-fiscal';
@@ -11,18 +11,39 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatCardModule } from '@angular/material/card';
 import { MatListModule } from '@angular/material/list';
 
+// Pipe para somar quantidades
+@Pipe({
+  name: 'sumQuantidades',
+  standalone: true
+})
+export class SumQuantidadesPipe implements PipeTransform {
+  transform(itens: ItemNota[] | undefined): number {
+    return itens?.reduce((sum, item) => sum + item.quantidade, 0) || 0;
+  }
+}
+
 @Component({
   selector: 'app-notas-fiscais',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatInputModule, MatButtonModule, MatSelectModule, MatCardModule, MatListModule],
+  imports: [CommonModule, FormsModule, MatInputModule, MatButtonModule, MatSelectModule, MatCardModule, MatListModule, SumQuantidadesPipe],
   templateUrl: './notas-fiscais.html',
   styleUrl: './notas-fiscais.scss'
 })
 export class NotasFiscaisComponent implements OnInit {
   produtos: Produto[] = [];
+  notas: NotaFiscal[] = [];
+  notasFiltradas: NotaFiscal[] = [];
   numeroNota: string = '';
-  estaCarregando: boolean = false; // Controle do indicador de processamento
-  
+  estaCarregando: boolean = false;
+  notaSelecionadaId?: number;
+  notaSelecionadaParaImpressao?: NotaFiscal;
+  termoBusca = '';
+  paginaAtual = 1;
+  itensPorPagina = 5;
+  totalPaginas = 1;
+  modalEdicaoAberto = false;
+  notaEmitidaComSucesso: boolean = false;
+
   itensCarrinho: ItemNota[] = [];
   produtoSelecionadoId?: number;
   quantidadeSelecionada: number = 1;
@@ -35,7 +56,8 @@ export class NotasFiscaisComponent implements OnInit {
 
   ngOnInit(): void {
     this.carregarProdutos();
-    this.gerarNumeroSequencial(); // Chama logo que a tela abre
+    this.carregarNotas();
+    this.gerarNumeroSequencial();
   }
 
   carregarProdutos(): void {
@@ -45,7 +67,67 @@ export class NotasFiscaisComponent implements OnInit {
     });
   }
 
-  // Busca quantas notas existem e cria o próximo número
+  carregarNotas(): void {
+    this.notaService.listarNotas().subscribe({
+      next: (notas) => {
+        this.notas = notas;
+        this.aplicarFiltroNotas();
+        this.cd.detectChanges();
+      },
+      error: (err) => console.error('Erro ao carregar notas', err)
+    });
+  }
+
+  aplicarFiltroNotas(): void {
+    const termo = this.termoBusca.trim().toLowerCase();
+
+    this.notasFiltradas = termo
+      ? this.notas.filter((nota) => {
+          const numero = nota.numeroNota?.toLowerCase() ?? '';
+          return numero.includes(termo);
+        })
+      : [...this.notas];
+
+    this.totalPaginas = Math.max(1, Math.ceil(this.notasFiltradas.length / this.itensPorPagina));
+    if (this.paginaAtual > this.totalPaginas) {
+      this.paginaAtual = this.totalPaginas;
+    }
+  }
+
+  get paginas(): number[] {
+    return Array.from({ length: this.totalPaginas }, (_, index) => index + 1);
+  }
+
+  get notasPaginadas(): NotaFiscal[] {
+    const inicio = (this.paginaAtual - 1) * this.itensPorPagina;
+    const fim = inicio + this.itensPorPagina;
+    return this.notasFiltradas.slice(inicio, fim);
+  }
+
+  paginaAnterior(): void {
+    if (this.paginaAtual > 1) {
+      this.paginaAtual -= 1;
+    }
+  }
+
+  proximaPagina(): void {
+    if (this.paginaAtual < this.totalPaginas) {
+      this.paginaAtual += 1;
+    }
+  }
+
+  irParaPagina(pagina: number): void {
+    if (pagina >= 1 && pagina <= this.totalPaginas) {
+      this.paginaAtual = pagina;
+    }
+  }
+
+  limparBusca(): void {
+    this.termoBusca = '';
+    this.paginaAtual = 1;
+    this.aplicarFiltroNotas();
+  }
+
   gerarNumeroSequencial(): void {
     this.notaService.listarNotas().subscribe(notas => {
       const total = notas.length + 1;
@@ -55,42 +137,191 @@ export class NotasFiscaisComponent implements OnInit {
     });
   }
 
+  resetFormulario(): void {
+    this.itensCarrinho = [];
+    this.produtoSelecionadoId = undefined;
+    this.quantidadeSelecionada = 1;
+    this.notaSelecionadaId = undefined;
+    this.modalEdicaoAberto = false;
+    this.estaCarregando = false;
+    this.notaEmitidaComSucesso = false;
+    this.notaSelecionadaParaImpressao = undefined;
+    this.gerarNumeroSequencial();
+  }
+
   adicionarItem(): void {
-    if (this.produtoSelecionadoId && this.quantidadeSelecionada > 0) {
+    if (!this.produtoSelecionadoId || this.quantidadeSelecionada <= 0) {
+      alert('Selecione um produto e informe uma quantidade válida.');
+      return;
+    }
+
+    const itemExistente = this.itensCarrinho.find(item => item.produtoId === this.produtoSelecionadoId);
+
+    if (itemExistente) {
+      itemExistente.quantidade += this.quantidadeSelecionada;
+    } else {
       this.itensCarrinho.push({
         produtoId: this.produtoSelecionadoId,
         quantidade: this.quantidadeSelecionada
       });
-      this.produtoSelecionadoId = undefined;
-      this.quantidadeSelecionada = 1;
     }
+
+    this.produtoSelecionadoId = undefined;
+    this.quantidadeSelecionada = 1;
+  }
+
+  alterarQuantidadeItem(produtoId: number): void {
+    const item = this.itensCarrinho.find(i => i.produtoId === produtoId);
+    if (!item) {
+      return;
+    }
+
+    const valor = window.prompt('Informe a nova quantidade:', String(item.quantidade));
+    if (valor === null) {
+      return;
+    }
+
+    const novaQuantidade = Number(valor);
+
+    if (!Number.isFinite(novaQuantidade) || novaQuantidade <= 0) {
+      alert('Quantidade inválida. Informe um valor maior que zero.');
+      return;
+    }
+
+    item.quantidade = novaQuantidade;
+  }
+
+  removerItem(produtoId: number): void {
+    this.itensCarrinho = this.itensCarrinho.filter(item => item.produtoId !== produtoId);
   }
 
   finalizarNota(): void {
     if (!this.numeroNota || this.itensCarrinho.length === 0) {
-      alert("Adicione ao menos um item.");
+      alert('Adicione ao menos um item.');
       return;
     }
 
-    this.estaCarregando = true; // Ativa o botão de carregando
+    this.estaCarregando = true;
 
-    const novaNota: NotaFiscal = {
+    const payload: NotaFiscal = {
+      id: this.notaSelecionadaId,
       numeroNota: this.numeroNota,
-      itens: this.itensCarrinho
+      dataEmissao: new Date().toISOString(),
+      itens: this.itensCarrinho,
     };
 
-    this.notaService.emitirNota(novaNota).subscribe({
-      next: () => {
-        alert("Nota Fiscal emitida e estoque atualizado!");
-        this.itensCarrinho = [];
-        this.estaCarregando = false; // Desativa o carregando
-        this.gerarNumeroSequencial(); // Prepara o número para a próxima nota
-        window.print(); 
+    const operacao = this.notaSelecionadaId !== undefined
+      ? this.notaService.atualizarNota(this.notaSelecionadaId, payload)
+      : this.notaService.emitirNota(payload);
+
+    operacao.subscribe({
+      // 1. ADICIONAMOS A VARIÁVEL 'notaSalva' AQUI
+      next: (notaSalva: any) => {
+        const isEdicao = this.notaSelecionadaId !== undefined;
+        const mensagem = isEdicao
+          ? 'Nota fiscal atualizada com sucesso!'
+          : 'Nota Fiscal emitida e estoque atualizado!';
+
+        // Mostrar feedback visual de sucesso apenas para emissão
+        if (!isEdicao) {
+          this.notaEmitidaComSucesso = true;
+          this.estaCarregando = false;
+          this.cd.detectChanges();
+          
+          // Mostrar notificação com sucesso
+          alert(mensagem);
+          
+          // 2. CHAMAMOS A IMPRESSÃO AUTOMÁTICA AQUI
+          // Passamos a nota que o C# acabou de devolver para a tela de impressão
+          if (notaSalva) {
+             this.imprimirNota(notaSalva);
+          }
+          
+          // Voltar ao estado normal após a animação
+          setTimeout(() => {
+            this.notaEmitidaComSucesso = false;
+            this.resetFormulario();
+            this.carregarNotas();
+            this.cd.detectChanges();
+          }, 1500);
+        } else {
+          // Para edição, fazer o reset imediato
+          alert(mensagem);
+          this.estaCarregando = false;
+          this.fecharModalEdicao();
+          this.resetFormulario();
+          this.carregarNotas();
+          this.cd.detectChanges();
+        }
       },
       error: (err) => {
-        alert("Erro ao emitir nota: " + (err.error || err.message));
-        this.estaCarregando = false; // Desativa o carregando se der erro
+        const mensagem = this.notaSelecionadaId !== undefined
+          ? 'Erro ao atualizar nota: '
+          : 'Erro ao emitir nota: ';
+
+        alert(mensagem + (err?.error || err?.message || 'Erro desconhecido'));
+        this.estaCarregando = false;
       }
+    });
+  }
+
+  statusNota(status?: number | string): string {
+    const valor = Number(status ?? 0);
+    return valor === 1 ? 'Fechada' : 'Aberta';
+  }
+
+  imprimirNota(nota: NotaFiscal): void {
+    if (!nota.id) {
+      return;
+    }
+
+    this.notaSelecionadaParaImpressao = nota;
+    this.cd.detectChanges();
+    
+    // Aguarda a renderização do template antes de imprimir
+    setTimeout(() => {
+      window.print();
+      // Limpar após imprimir
+      setTimeout(() => {
+        this.notaSelecionadaParaImpressao = undefined;
+        this.cd.detectChanges();
+      }, 500);
+    }, 100);
+  }
+
+  editarNota(nota: NotaFiscal): void {
+    this.notaSelecionadaId = nota.id;
+    this.numeroNota = nota.numeroNota;
+    this.itensCarrinho = nota.itens ?? [];
+    this.produtoSelecionadoId = undefined;
+    this.quantidadeSelecionada = 1;
+    this.modalEdicaoAberto = true;
+  }
+
+  fecharModalEdicao(): void {
+    this.modalEdicaoAberto = false;
+    this.resetFormulario();
+  }
+
+  excluirNota(id?: number): void {
+    if (!id) {
+      return;
+    }
+
+    const confirmado = confirm('Deseja excluir esta nota fiscal?');
+    if (!confirmado) {
+      return;
+    }
+
+    this.notaService.excluirNota(id).subscribe({
+      next: () => {
+        alert('Nota Fiscal removido com sucesso!');
+        this.carregarNotas();
+        if (this.notaSelecionadaId === id) {
+          this.resetFormulario();
+        }
+      },
+      error: (err) => alert('Erro ao excluir nota: ' + (err?.error || err?.message || 'Erro desconhecido'))
     });
   }
 

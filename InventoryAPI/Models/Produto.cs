@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 
 namespace InventoryAPI.Models
 {
@@ -9,12 +10,13 @@ namespace InventoryAPI.Models
 
         [Required]
         [MaxLength(100)]
-        public string Descricao { get; set; } = string.Empty; // <-- Corrigido aqui
+        [JsonPropertyName("descricao")]
+        public string Descricao { get; set; } = string.Empty; 
 
         [Required]
+        [JsonPropertyName("saldo")]
         public int Saldo { get; set; } 
 
-        // [Timestamp]
-        // public byte[] RowVersion { get; set; } = Array.Empty<byte>(); // <-- Corrigido aqui
+        
     }
 }

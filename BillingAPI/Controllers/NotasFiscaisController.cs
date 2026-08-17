@@ -22,49 +22,179 @@ namespace BillingAPI.Controllers
             _httpClient.BaseAddress = new Uri("http://localhost:5197"); 
         }
 
-        // GET: api/notafiscal (Resolve o erro 404 ao abrir a tela no Angular)
+        // GET: api/notafiscal
         [HttpGet]
         public async Task<ActionResult<IEnumerable<NotaFiscal>>> GetNotas()
         {
-            return await _context.NotasFiscais.Include(n => n.Itens).ToListAsync();
+            return await _context.NotasFiscais
+                .Include(n => n.Itens)
+                .OrderByDescending(n => n.Id)
+                .ToListAsync();
+        }
+
+        // GET: api/notafiscal/{id}
+        [HttpGet("{id:int}")]
+        public async Task<ActionResult<NotaFiscal>> GetNota(int id)
+        {
+            var nota = await _context.NotasFiscais
+                .Include(n => n.Itens)
+                .FirstOrDefaultAsync(n => n.Id == id);
+
+            if (nota == null)
+                return NotFound();
+
+            return Ok(nota);
         }
 
         // POST: api/notafiscal (Cria a nota e já se comunica com o estoque)
         [HttpPost]
-        public async Task<ActionResult<NotaFiscal>> EmitirEImprimirNota(NotaFiscal nota)
+        public async Task<ActionResult<NotaFiscal>> EmitirEImprimirNota([FromBody] NotaFiscal nota)
         {
-            nota.Status = StatusNota.Aberta; 
+            if (nota == null)
+                return BadRequest("Dados da nota fiscal são obrigatórios.");
 
-            // 1. Salva a nota no banco de Faturamento
-            _context.NotasFiscais.Add(nota);
-            await _context.SaveChangesAsync();
+            if (string.IsNullOrWhiteSpace(nota.NumeroNota))
+                return BadRequest("O número da nota fiscal é obrigatório.");
 
-            // 2. Comunicação com o Microsserviço de Estoque
-            foreach (var item in nota.Itens)
+            if (nota.Itens == null || !nota.Itens.Any())
+                return BadRequest("A nota fiscal precisa ter pelo menos um item.");
+
+            // Inicia a transação com o banco de dados
+            using var transaction = await _context.Database.BeginTransactionAsync();
+
+            try
             {
-                try
+                nota.Status = StatusNota.Aberta;
+                nota.DataEmissao = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, TimeZoneInfo.FindSystemTimeZoneById("E. South America Standard Time"));
+
+                _context.NotasFiscais.Add(nota);
+                await _context.SaveChangesAsync();
+
+                foreach (var item in nota.Itens)
                 {
-                    // Tenta abater o estoque
-                    var response = await _httpClient.PostAsJsonAsync($"/api/produtos/{item.ProdutoId}/abater-estoque", item.Quantidade);
-                    
-                    if (!response.IsSuccessStatusCode)
+                    try
                     {
-                        var erro = await response.Content.ReadAsStringAsync();
-                        return BadRequest($"Erro no estoque do produto: {erro}");
+                        var response = await _httpClient.PostAsJsonAsync($"/api/produtos/{item.ProdutoId}/abater-estoque", item.Quantidade);
+
+                        if (!response.IsSuccessStatusCode)
+                        {
+                            var erro = await response.Content.ReadAsStringAsync();
+                            
+                            // Se a chamada para o estoque falhar, desfaz a transação e retorna o erro
+                            await transaction.RollbackAsync();
+                            return BadRequest($"Erro ao abater o estoque do produto ID {item.ProdutoId}: {erro}");
+                        }
+                    }
+                    catch (HttpRequestException ex)
+                    {
+                        // Se o serviço de estoque estiver indisponível, desfaz a transação e retorna o erro
+                        await transaction.RollbackAsync();
+                        return StatusCode(503, new 
+                        { 
+                            Message = "O Serviço de Estoque está temporariamente indisponível. A nota fiscal não foi emitida.",
+                            Error = ex.Message
+                        });
                     }
                 }
-                catch (HttpRequestException)
+
+                nota.Status = StatusNota.Fechada;
+                await _context.SaveChangesAsync();
+
+                // Se tudo deu certo, confirma a transação
+                await transaction.CommitAsync();
+
+                return CreatedAtAction(nameof(GetNota), new { id = nota.Id }, nota);
+            }
+            catch(Exception ex)
+            {
+                // Se qualquer outra exceção ocorrer, desfaz a transação
+                await transaction.RollbackAsync();
+                return StatusCode(500, new 
+                { 
+                    Message = "Ocorreu um erro inesperado ao emitir a nota fiscal. A operação foi cancelada.",
+                    Error = ex.Message
+                });
+            }
+        }
+
+        // PUT: api/notafiscal/{id}
+        [HttpPut("{id:int}")]
+        public async Task<IActionResult> PutNota(int id, [FromBody] NotaFiscal nota)
+        {
+            if (nota == null)
+                return BadRequest("Dados da nota fiscal são obrigatórios.");
+
+            if (id != nota.Id)
+                return BadRequest("O id da rota não confere com o id da nota enviada.");
+
+            var notaExistente = await _context.NotasFiscais
+                .Include(n => n.Itens)
+                .FirstOrDefaultAsync(n => n.Id == id);
+
+            if (notaExistente == null)
+                return NotFound();
+
+            notaExistente.NumeroNota = nota.NumeroNota;
+            notaExistente.DataEmissao = nota.DataEmissao;
+            notaExistente.Status = nota.Status;
+
+            _context.ItensNotaFiscal.RemoveRange(notaExistente.Itens);
+
+            foreach (var item in nota.Itens)
+            {
+                notaExistente.Itens.Add(new ItemNotaFiscal
                 {
-                    // REQUISITO OBRIGATÓRIO: Tratamento de Falhas
-                    return StatusCode(503, "O Serviço de Estoque está temporariamente indisponível. Não foi possível imprimir a nota.");
-                }
+                    ProdutoId = item.ProdutoId,
+                    Quantidade = item.Quantidade,
+                    NotaFiscalId = notaExistente.Id
+                });
             }
 
-            // 3. Se deu tudo certo no estoque, atualizamos o status da nota
-            nota.Status = StatusNota.Fechada;
-            await _context.SaveChangesAsync();
+            try
+            {
+                await _context.SaveChangesAsync();
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                if (!await _context.NotasFiscais.AnyAsync(n => n.Id == id))
+                    return NotFound();
+
+                throw;
+            }
+
+            return NoContent();
+        }
+
+        // POST: api/notafiscal/{id}/imprimir
+        [HttpPost("{id:int}/imprimir")]
+        public async Task<ActionResult<NotaFiscal>> ImprimirNota(int id)
+        {
+            var nota = await _context.NotasFiscais
+                .Include(n => n.Itens)
+                .FirstOrDefaultAsync(n => n.Id == id);
+
+            if (nota == null)
+                return NotFound();
 
             return Ok(nota);
+        }
+
+        // DELETE: api/notafiscal/{id}
+        [HttpDelete("{id:int}")]
+        public async Task<IActionResult> DeleteNota(int id)
+        {
+            var nota = await _context.NotasFiscais
+                .Include(n => n.Itens)
+                .FirstOrDefaultAsync(n => n.Id == id);
+
+            if (nota == null)
+                return NotFound();
+
+            _context.ItensNotaFiscal.RemoveRange(nota.Itens);
+            _context.NotasFiscais.Remove(nota);
+            await _context.SaveChangesAsync();
+
+            return NoContent();
         }
     }
 }

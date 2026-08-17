@@ -44,3 +44,37 @@ app-root {
 ::-webkit-scrollbar-thumb:hover {
   background: #555;
 }
+
+/* ========== PRINT MEDIA QUERY GLOBAL ========== */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  header, footer, nav, app-menu, .sidenav, .menu {
+    display: none !important;
+  }
+
+  .print-container, .print-container * {
+    visibility: visible;
+  }
+
+  .print-container {
+    display: flex !important;
+    justify-content: center !important;
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    margin: 0;
+    padding: 20px 0;
+  }
+
+  .invoice-paper {
+    width: 100%;
+    max-width: 800px; 
+    margin: 0 auto;
+    box-shadow: none !important;
+    border: 1px solid #ddd; 
+  }
+}

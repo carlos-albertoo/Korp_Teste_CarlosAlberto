@@ -429,3 +429,40 @@ html.dark-mode {
     background-color: $color-gray-800;
   }
 }
+
+// ============================================================================
+// PRINT STYLES
+// ============================================================================
+@media print {
+  .app-toolbar,
+  .mobile-menu,
+  .app-footer {
+    display: none !important; /* Hide header, mobile menu, and footer */
+  }
+
+  .app-main {
+    width: 100%; /* Ensure it takes full width */
+    max-width: none; /* Remove any max-width constraints */
+    margin: 0 auto; /* Center content horizontally if it has a defined width */
+    padding: 0; /* Remove padding for print if any */
+  }
+
+  body {
+    background-color: #fff !important;
+    color: #000 !important;
+    -webkit-print-color-adjust: exact; /* Ensure background colors are printed if needed, but here we want white */
+    print-color-adjust: exact;
+  }
+
+  /* Ensure invoice number and other critical text is visible and black */
+  h1, h2, h3, h4, h5, h6, p, span, div, li, a {
+    color: #000 !important;
+    background-color: transparent !important;
+  }
+
+  /* Remove box shadows and borders that might clutter printouts */
+  .card, .mat-elevation-z2 {
+    box-shadow: none !important;
+    border: 1px solid #eee !important;
+  }
+}

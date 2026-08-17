@@ -40,6 +40,15 @@
         <mat-list-item *ngFor="let item of itensCarrinho">
           <span matListItemTitle>{{ getDescricaoProduto(item.produtoId) }}</span>
           <span matListItemLine>Quantidade: {{ item.quantidade }}</span>
+
+          <div matListItemMeta class="item-actions">
+            <button class="btn-item-action btn-edit-item" type="button" (click)="alterarQuantidadeItem(item.produtoId)">
+              Alterar quantidade
+            </button>
+            <button class="btn-item-action btn-delete-item" type="button" (click)="removerItem(item.produtoId)">
+              Remover item
+            </button>
+          </div>
         </mat-list-item>
       </mat-list>
     </div>
@@ -53,13 +62,223 @@
     <!-- BOTÃO DE EMISSÃO -->
     <div class="actions-section">
       <button class="btn-submit" 
+              [class.btn-emitido]="notaEmitidaComSucesso"
               (click)="finalizarNota()"
-              [disabled]="itensCarrinho.length === 0 || estaCarregando">
+              [disabled]="itensCarrinho.length === 0 || estaCarregando || notaEmitidaComSucesso">
         
-        <span *ngIf="!estaCarregando">✓ Emitir Nota e Imprimir</span>
-        <span class="loading-text" *ngIf="estaCarregando">Processando emissão...</span>
-        
+        <span *ngIf="!estaCarregando && !notaEmitidaComSucesso && notaSelecionadaId === undefined">✓ Emitir Nota e Imprimir</span>
+        <span *ngIf="!estaCarregando && !notaEmitidaComSucesso && notaSelecionadaId !== undefined">💾 Salvar Alterações</span>
+        <span class="loading-text" *ngIf="estaCarregando">Processando...</span>
+        <span class="success-text" *ngIf="notaEmitidaComSucesso">✓ Emitido com Sucesso!</span>
+      </button>
+
+      <button *ngIf="notaSelecionadaId !== undefined" class="btn-cancel" type="button" (click)="resetFormulario()">
+        Cancelar edição
       </button>
     </div>
+
+    <div class="list-section" *ngIf="notas.length > 0">
+      <h3>📋 Notas cadastradas</h3>
+
+      <div class="search-box">
+        <input
+          type="text"
+          [(ngModel)]="termoBusca"
+          placeholder="Buscar por número da nota"
+          aria-label="Buscar notas"
+          (input)="aplicarFiltroNotas()"
+        />
+        <button class="btn-search" type="button" (click)="aplicarFiltroNotas()">Buscar</button>
+        <button class="btn-clear" type="button" (click)="limparBusca()" *ngIf="termoBusca">Limpar</button>
+      </div>
+
+      <div class="table-wrapper">
+        <table class="notes-table">
+          <thead>
+            <tr>
+              <th>Código</th>
+              <th>Número</th>
+              <th>Data</th>
+              <th>Status</th>
+              <th>Itens</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let nota of notasPaginadas">
+              <td>{{ nota.id }}</td>
+              <td>{{ nota.numeroNota }}</td>
+              <td>{{ nota.dataEmissao | date:'dd/MM/yy HH:mm'}}</td>
+              <td>{{ statusNota(nota.status) }}</td>
+              <td>{{ nota.itens?.length || 0 }}</td>
+              <td class="actions-cell">
+                <button class="btn-action btn-edit" type="button" (click)="editarNota(nota)">Editar</button>
+                <button
+                  class="btn-action btn-print"
+                  type="button"
+                  [disabled]="estaCarregando"
+                  (click)="imprimirNota(nota)"
+                >
+                  Imprimir
+                </button>
+                <button class="btn-action btn-delete" type="button" (click)="excluirNota(nota.id)">Excluir</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="pagination-bar" *ngIf="notasFiltradas.length > itensPorPagina">
+        <button class="page-nav" type="button" (click)="paginaAnterior()" [disabled]="paginaAtual === 1">Anterior</button>
+
+        <div class="page-numbers">
+          <button
+            *ngFor="let pagina of paginas"
+            type="button"
+            class="page-number"
+            [class.active]="pagina === paginaAtual"
+            (click)="irParaPagina(pagina)"
+          >
+            {{ pagina }}
+          </button>
+        </div>
+
+        <button class="page-nav" type="button" (click)="proximaPagina()" [disabled]="paginaAtual === totalPaginas">Próximo</button>
+      </div>
+    </div>
+
+    <div class="modal-backdrop" *ngIf="modalEdicaoAberto" (click)="fecharModalEdicao()">
+  <div class="modal-card" (click)="$event.stopPropagation()">
+    
+    <div class="modal-header">
+      <h3>✏️ Editar Nota Fiscal</h3>
+      <button class="btn-close" type="button" aria-label="Fechar modal" (click)="fecharModalEdicao()">×</button>
+    </div>
+
+    <div class="add-items-section modal-body">
+      <div class="add-items-form">
+        <mat-form-field appearance="fill" class="product-select">
+          <mat-label>Selecione o Produto</mat-label>
+          <mat-select [(ngModel)]="produtoSelecionadoId">
+            <mat-option *ngFor="let p of produtos" [value]="p.id">
+              {{p.descricao}} (Saldo: {{p.saldo}})
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="fill" class="quantity-input">
+          <mat-label>Quantidade</mat-label>
+          <input matInput type="number" [(ngModel)]="quantidadeSelecionada">
+        </mat-form-field>
+
+        <button class="btn-add" type="button" (click)="adicionarItem()">✓ Adicionar</button>
+      </div>
+
+      <div class="items-list-section" *ngIf="itensCarrinho.length > 0">
+        <mat-list>
+          <mat-list-item *ngFor="let item of itensCarrinho">
+            <span matListItemTitle>{{ getDescricaoProduto(item.produtoId) }}</span>
+            <span matListItemLine>Quantidade: {{ item.quantidade }}</span>
+
+            <div matListItemMeta class="item-actions">
+              <button class="btn-item-action btn-edit-item" type="button" (click)="alterarQuantidadeItem(item.produtoId)">
+                Alterar quantidade
+              </button>
+              <button class="btn-item-action btn-delete-item" type="button" (click)="removerItem(item.produtoId)">
+                Remover item
+              </button>
+            </div>
+          </mat-list-item>
+        </mat-list>
+      </div>
+    </div>
+
+    <div class="actions-section modal-actions">
+      <button class="btn-submit" type="button" (click)="finalizarNota()" [disabled]="itensCarrinho.length === 0 || estaCarregando || notaEmitidaComSucesso">
+        <span *ngIf="!estaCarregando && !notaEmitidaComSucesso">💾 Salvar Alterações</span>
+        <span *ngIf="estaCarregando">Processando...</span>
+        <span *ngIf="notaEmitidaComSucesso">✓ Alteração com Sucesso!</span>
+      </button>
+    </div>
+
+  </div>
+</div>
   </mat-card>
+</div>
+
+<!-- ===== TEMPLATE DE IMPRESSÃO ===== -->
+<div class="print-container" *ngIf="notaSelecionadaParaImpressao">
+  <div class="invoice-paper">
+    <!-- HEADER DA NOTA -->
+    <div class="invoice-header">
+      <div class="company-info">
+        <h1>💼 KORP SYSTEM</h1>
+        <p>Sistema de Gerenciamento de Notas Fiscais</p>
+        <p class="address">CNPJ: 00.000.000/0000-00 | São Paulo - SP</p>
+      </div>
+      <div class="invoice-title">
+        <h2>NOTA FISCAL</h2>
+        <p class="invoice-number">Nº {{ notaSelecionadaParaImpressao.numeroNota }}</p>
+      </div>
+    </div>
+
+    <!-- DIVISOR -->
+    <div class="divider"></div>
+
+    <!-- INFORMAÇÕES DA NOTA -->
+    <div class="invoice-info">
+      <div class="info-row">
+        <div class="info-col">
+          <label>Data de Emissão:</label>
+          <span>{{ notaSelecionadaParaImpressao.dataEmissao | date:'dd/MM/yyyy HH:mm' }}</span>
+        </div>
+        <div class="info-col">
+          <label>Status:</label>
+          <span class="status-badge">{{ statusNota(notaSelecionadaParaImpressao.status) }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- DIVISOR -->
+    <div class="divider"></div>
+
+    <!-- TABELA DE ITENS -->
+    <table class="invoice-table">
+      <thead>
+        <tr>
+          <th class="col-id">ID Produto</th>
+          <th class="col-desc">Descrição</th>
+          <th class="col-qty">Quantidade</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let item of notaSelecionadaParaImpressao.itens">
+          <td class="col-id">{{ item.produtoId }}</td>
+          <td class="col-desc">{{ getDescricaoProduto(item.produtoId) }}</td>
+          <td class="col-qty">{{ item.quantidade }}</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- DIVISOR FINAL -->
+    <div class="divider"></div>
+
+    <!-- RESUMO -->
+    <div class="invoice-summary">
+      <div class="summary-row">
+        <span>Total de Itens:</span>
+        <strong>{{ notaSelecionadaParaImpressao.itens?.length || 0 }}</strong>
+      </div>
+      <div class="summary-row">
+        <span>Quantidade Total:</span>
+        <strong>{{ (notaSelecionadaParaImpressao.itens | sumQuantidades) || 0 }}</strong>
+      </div>
+    </div>
+
+    <!-- RODAPÉ -->
+    <div class="invoice-footer">
+      <p>{{ 'Data: ' + (notaSelecionadaParaImpressao.dataEmissao | date:'dd/MM/yyyy HH:mm:ss') }}</p>
+      <p class="footer-message">Obrigado pela sua confiança! 🙏</p>
+    </div>
+  </div>
 </div>

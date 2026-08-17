@@ -25,9 +25,10 @@ namespace BillingAPI.Data
 
             // Configura o relacionamento entre NotaFiscal e ItemNotaFiscal
             modelBuilder.Entity<ItemNotaFiscal>()
-                .HasOne<NotaFiscal>() // Um item pertence a uma nota
-                .WithMany(n => n.Itens) // Uma nota tem muitos itens
-                .HasForeignKey(i => i.NotaFiscalId);
+                .HasOne(i => i.NotaFiscal)
+                .WithMany(n => n.Itens)
+                .HasForeignKey(i => i.NotaFiscalId)
+                .OnDelete(DeleteBehavior.Cascade);
         }
     }
 }
