@@ -6,56 +6,80 @@ Este é um projeto técnico desenvolvido para demonstrar a criação de um siste
 
 **Frontend:**
 * **Angular:** Framework para a construção da interface de usuário.
-* **Angular Material:** Biblioteca de componentes de UI para um visual moderno e responsivo.
-* **RxJS:** Para o gerenciamento de estados assíncronos e requisições HTTP (Observables).
+* **Angular Material:** Biblioteca de componentes de UI.
+* **RxJS:** Para programação reativa e requisições HTTP.
 
 **Backend (Microsserviços):**
-* **C# (.NET 8):** Linguagem e framework para a construção das APIs.
+* **C# (.NET 9):** Linguagem e framework para a construção das APIs.
 * **Entity Framework Core:** ORM (Object-Relational Mapper) para manipulação do banco de dados.
-* **SQLite:** Banco de dados leve e prático para o ambiente de desenvolvimento.
+* **SQLite:** Banco de dados leve para o ambiente de desenvolvimento.
 
-## 🏗️ Arquitetura
+## 🏗️ Arquitetura e Comunicação
 
-O sistema foi estruturado em três partes principais:
+O sistema foi estruturado em três componentes que se comunicam através de URLs fixas (`hardcoded`).
 
-1.  **Frontend (Angular):** Interface onde o usuário interage, permitindo cadastrar produtos, emitir notas e visualizar o estoque.
-2.  **InventoryAPI (Estoque):** Microsserviço responsável por gerenciar os produtos e seus saldos.
-3.  **BillingAPI (Faturamento):** Microsserviço responsável pela criação e emissão das notas fiscais, comunicando-se com a `InventoryAPI` para abater o estoque.
+1.  **Frontend (Angular)**
+    *   Roda em `http://localhost:4200`.
+    *   É a interface do usuário para cadastrar produtos e emitir notas.
+    *   Chama a `InventoryAPI` na porta `5197`.
+    *   Chama a `BillingAPI` na porta `5182`.
+
+2.  **InventoryAPI (Estoque)**
+    *   Roda em `http://localhost:5197`.
+    *   Microsserviço responsável por gerenciar os produtos (criar, ler, atualizar, deletar).
+    *   Expõe um endpoint para abater o saldo do estoque.
+
+3.  **BillingAPI (Faturamento)**
+    *   Roda em `http://localhost:5182`.
+    *   Microsserviço que gerencia a criação das notas fiscais.
+    *   Para abater o estoque, ele se comunica com a `InventoryAPI` (chamando `http://localhost:5197`).
+
+> ⚠️ **Importante:** As URLs de comunicação estão fixas dentro do código-fonte. Para alterar as portas, é necessário editar os arquivos de serviço do Angular (`*.ts`) e o `NotasFiscaisController.cs` da `BillingAPI`.
 
 ## ⚙️ Como Executar o Projeto
 
-Siga os passos abaixo para rodar o projeto localmente:
+Siga os passos abaixo na ordem correta para rodar o projeto localmente.
 
 ### Pré-requisitos
 * [Node.js](https://nodejs.org/) (recomendado LTS)
 * [Angular CLI](https://angular.dev/tools/cli) (`npm install -g @angular/cli`)
-* [.NET 8 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/8.0)
+* [.NET 9 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/9.0)
 
-### 1. Rodando os Microsserviços (Backend)
+### 1. Backend: Preparando e Rodando os Microsserviços
 
-O projeto utiliza o banco de dados **SQLite**, então as tabelas serão criadas automaticamente nos arquivos `.db`.
+É essencial que as APIs de backend estejam rodando antes de iniciar o frontend.
 
-**Iniciando a InventoryAPI (Estoque):**
-1.  Abra um terminal e navegue até a pasta `InventoryAPI`.
-2.  Execute o comando:
+**A. Preparando os Bancos de Dados (Primeira vez):**
+1.  Abra um terminal e navegue até a pasta `InventoryAPI`. Execute:
     ```bash
-    dotnet run
+    dotnet ef database update
     ```
-    *(Verifique no console em qual porta a API iniciou, ex: http://localhost:5197)*
-
-**Iniciando a BillingAPI (Faturamento):**
-1.  Abra um novo terminal e navegue até a pasta `BillingAPI`.
-2.  Execute o comando:
+2.  Navegue até a pasta `BillingAPI`. Execute:
     ```bash
-    dotnet run
+    dotnet ef database update
     ```
-    *(Verifique no console em qual porta a API iniciou, ex: http://localhost:5001)*
+    *(Estes comandos usarão o Entity Framework para criar os arquivos `inventory.db` e `billing.db` com as tabelas necessárias).*
 
-> ⚠️ **Atenção:** Certifique-se de que a `BillingAPI` esteja configurada (no `Program.cs` ou no controlador) para se comunicar com a porta correta da `InventoryAPI`.
+**B. Iniciando as APIs:**
+1.  **Iniciando a InventoryAPI (Estoque):**
+    *   Em um terminal na pasta `InventoryAPI`, execute:
+        ```bash
+        dotnet run
+        ```
+    *   A API iniciará em **`http://localhost:5197`**.
 
-### 2. Rodando o Frontend (Angular)
+2.  **Iniciando a BillingAPI (Faturamento):**
+    *   Abra um **novo** terminal na pasta `BillingAPI` e execute:
+        ```bash
+        dotnet run
+        ```
+    *   A API iniciará em **`http://localhost:5182`**.
 
-1.  Abra um terceiro terminal e navegue até a pasta `frontend`.
+Deixe os dois terminais das APIs abertos e rodando.
+
+### 2. Frontend: Rodando a Aplicação Angular
+
+1.  Abra um **terceiro** terminal e navegue até a pasta `frontend`.
 2.  Instale as dependências:
     ```bash
     npm install
@@ -64,7 +88,28 @@ O projeto utiliza o banco de dados **SQLite**, então as tabelas serão criadas 
     ```bash
     ng serve -o
     ```
-    *(A aplicação abrirá automaticamente no navegador em `http://localhost:4200`)*
+    *(A aplicação abrirá automaticamente no navegador em `http://localhost:4200`)*.
+
+## Endpoints das APIs
+
+Abaixo estão os principais endpoints expostos pelos microsserviços.
+
+### InventoryAPI (`http://localhost:5197`)
+| Método | Rota                         | Descrição                                         |
+|--------|------------------------------|---------------------------------------------------|
+| `GET`    | `/api/produtos`              | Retorna a lista de todos os produtos.             |
+| `GET`    | `/api/produtos/{id}`         | Busca um produto específico pelo seu ID.          |
+| `POST`   | `/api/produtos`              | Cadastra um novo produto.                         |
+| `DELETE` | `/api/produtos/{id}`         | Deleta um produto.                                |
+| `POST`   | `/api/produtos/{id}/abater-estoque` | **(Uso interno pela BillingAPI)** Subtrai uma quantidade do saldo do produto. |
+
+### BillingAPI (`http://localhost:5182`)
+| Método | Rota                | Descrição                                         |
+|--------|---------------------|---------------------------------------------------|
+| `GET`    | `/api/notafiscal`     | Retorna a lista de todas as notas fiscais.      |
+| `GET`    | `/api/notafiscal/{id}`| Busca uma nota fiscal específica pelo seu ID.   |
+| `POST`   | `/api/notafiscal`     | Cria uma nota, acionando o abatimento de estoque na `InventoryAPI`. |
+| `DELETE` | `/api/notafiscal/{id}`| Deleta uma nota fiscal.                           |
 
 ## 🧪 Como Testar as Funcionalidades
 
