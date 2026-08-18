@@ -183,17 +183,53 @@ namespace BillingAPI.Controllers
         [HttpDelete("{id:int}")]
         public async Task<IActionResult> DeleteNota(int id)
         {
-            var nota = await _context.NotasFiscais
+            var notaParaExcluir = await _context.NotasFiscais
                 .Include(n => n.Itens)
                 .FirstOrDefaultAsync(n => n.Id == id);
-
-            if (nota == null)
+    
+            if (notaParaExcluir == null)
                 return NotFound();
-
-            _context.ItensNotaFiscal.RemoveRange(nota.Itens);
-            _context.NotasFiscais.Remove(nota);
-            await _context.SaveChangesAsync();
-
+    
+            // Inicia a transação para garantir a consistência
+            using var transaction = await _context.Database.BeginTransactionAsync();
+    
+            try
+            {
+                // 1. Repor o estoque de cada item antes de excluir a nota
+                foreach (var item in notaParaExcluir.Itens)
+                {
+                    try
+                    {
+                        // Assumindo que existe um endpoint para repor o estoque na InventoryAPI
+                        var response = await _httpClient.PostAsJsonAsync($"/api/produtos/{item.ProdutoId}/repor-estoque", item.Quantidade);
+    
+                        if (!response.IsSuccessStatusCode)
+                        {
+                            var erro = await response.Content.ReadAsStringAsync();
+                            await transaction.RollbackAsync();
+                            return BadRequest($"Erro ao repor o estoque do produto ID {item.ProdutoId}: {erro}");
+                        }
+                    }
+                    catch (HttpRequestException ex)
+                    {
+                        await transaction.RollbackAsync();
+                        return StatusCode(503, new { Message = "O Serviço de Estoque está indisponível. A nota não foi excluída.", Error = ex.Message });
+                    }
+                }
+    
+                // 2. Se tudo correu bem, excluir a nota e seus itens
+                _context.NotasFiscais.Remove(notaParaExcluir);
+                await _context.SaveChangesAsync();
+    
+                // 3. Confirma a transação
+                await transaction.CommitAsync();
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                return StatusCode(500, new { Message = "Ocorreu um erro inesperado ao excluir a nota.", Error = ex.Message });
+            }
+    
             return NoContent();
         }
     }

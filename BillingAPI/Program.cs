@@ -7,35 +7,6 @@ var builder = WebApplication.CreateBuilder(args);
 
 var dbPath = Path.Combine(builder.Environment.ContentRootPath, "billing.db");
 
-static bool HasLegacyShadowForeignKey(string dbPath)
-{
-    if (!File.Exists(dbPath))
-        return false;
-
-    try
-    {
-        using var connection = new SqliteConnection($"Data Source={dbPath}");
-        connection.Open();
-
-        using var command = connection.CreateCommand();
-        command.CommandText = "PRAGMA table_info('ItensNotaFiscal');";
-
-        using var reader = command.ExecuteReader();
-        while (reader.Read())
-        {
-            var columnName = reader.GetString(1);
-            if (string.Equals(columnName, "NotaFiscalId1", StringComparison.OrdinalIgnoreCase))
-                return true;
-        }
-    }
-    catch
-    {
-        return false;
-    }
-
-    return false;
-}
-
 builder.Services.AddControllers()
     .AddJsonOptions(options =>
     {
@@ -64,31 +35,14 @@ builder.Services.AddCors(options =>
 
 var app = builder.Build();
 
+// Garante que o banco de dados seja criado e as migrações aplicadas ao iniciar.
+// O código anterior que apagava o banco de dados foi removido para garantir a persistência dos dados.
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<BillingDbContext>();
-
-    try
-    {
-        if (HasLegacyShadowForeignKey(dbPath))
-        {
-            db.Database.EnsureDeleted();
-            db.Database.EnsureCreated();
-        }
-        else
-        {
-            db.Database.Migrate();
-        }
-    }
-    catch
-    {
-        if (File.Exists(dbPath))
-        {
-            db.Database.EnsureDeleted();
-        }
-
-        db.Database.EnsureCreated();
-    }
+    // O método Migrate() aplica migrações pendentes ao banco de dados e o criará se ele não existir.
+    // Isso preserva os dados entre as reinicializações da aplicação.
+    db.Database.Migrate();
 }
 
 if (app.Environment.IsDevelopment())
