@@ -17,8 +17,6 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddHttpClient();
 
-// CONFIGURAÇÃO DO BANCO PARA SQLITE
-// Usa o caminho absoluto do projeto para manter os dados persistidos corretamente
 builder.Services.AddDbContext<BillingDbContext>(options =>
     options.UseSqlite($"Data Source={dbPath}"));
 
@@ -35,13 +33,11 @@ builder.Services.AddCors(options =>
 
 var app = builder.Build();
 
-// Garante que o banco de dados seja criado e as migrações aplicadas ao iniciar.
-// O código anterior que apagava o banco de dados foi removido para garantir a persistência dos dados.
+
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<BillingDbContext>();
-    // O método Migrate() aplica migrações pendentes ao banco de dados e o criará se ele não existir.
-    // Isso preserva os dados entre as reinicializações da aplicação.
+    
     db.Database.Migrate();
 }
 

@@ -5,7 +5,6 @@ using BillingAPI.Models;
 
 namespace BillingAPI.Controllers
 {
-    // Fixamos a rota no singular para casar exatamente com o Angular
     [Route("api/notafiscal")]
     [ApiController]
     public class NotasFiscaisController : ControllerBase
@@ -18,11 +17,9 @@ namespace BillingAPI.Controllers
             _context = context;
             _httpClient = httpClient;
             
-            // ATENÇÃO: Coloque aqui a URL exata do terminal da sua InventoryAPI (Estoque)
             _httpClient.BaseAddress = new Uri("http://localhost:5197"); 
         }
 
-        // GET: api/notafiscal
         [HttpGet]
         public async Task<ActionResult<IEnumerable<NotaFiscal>>> GetNotas()
         {
@@ -32,7 +29,6 @@ namespace BillingAPI.Controllers
                 .ToListAsync();
         }
 
-        // GET: api/notafiscal/{id}
         [HttpGet("{id:int}")]
         public async Task<ActionResult<NotaFiscal>> GetNota(int id)
         {
@@ -46,7 +42,6 @@ namespace BillingAPI.Controllers
             return Ok(nota);
         }
 
-        // POST: api/notafiscal (Cria a nota e já se comunica com o estoque)
         [HttpPost]
         public async Task<ActionResult<NotaFiscal>> EmitirEImprimirNota([FromBody] NotaFiscal nota)
         {
@@ -59,7 +54,6 @@ namespace BillingAPI.Controllers
             if (nota.Itens == null || !nota.Itens.Any())
                 return BadRequest("A nota fiscal precisa ter pelo menos um item.");
 
-            // Inicia a transação com o banco de dados
             using var transaction = await _context.Database.BeginTransactionAsync();
 
             try
@@ -80,14 +74,12 @@ namespace BillingAPI.Controllers
                         {
                             var erro = await response.Content.ReadAsStringAsync();
                             
-                            // Se a chamada para o estoque falhar, desfaz a transação e retorna o erro
                             await transaction.RollbackAsync();
                             return BadRequest($"Erro ao abater o estoque do produto ID {item.ProdutoId}: {erro}");
                         }
                     }
                     catch (HttpRequestException ex)
                     {
-                        // Se o serviço de estoque estiver indisponível, desfaz a transação e retorna o erro
                         await transaction.RollbackAsync();
                         return StatusCode(503, new 
                         { 
@@ -100,14 +92,12 @@ namespace BillingAPI.Controllers
                 nota.Status = StatusNota.Fechada;
                 await _context.SaveChangesAsync();
 
-                // Se tudo deu certo, confirma a transação
                 await transaction.CommitAsync();
 
                 return CreatedAtAction(nameof(GetNota), new { id = nota.Id }, nota);
             }
             catch(Exception ex)
             {
-                // Se qualquer outra exceção ocorrer, desfaz a transação
                 await transaction.RollbackAsync();
                 return StatusCode(500, new 
                 { 
@@ -117,7 +107,6 @@ namespace BillingAPI.Controllers
             }
         }
 
-        // PUT: api/notafiscal/{id}
         [HttpPut("{id:int}")]
         public async Task<IActionResult> PutNota(int id, [FromBody] NotaFiscal nota)
         {
@@ -134,38 +123,90 @@ namespace BillingAPI.Controllers
             if (notaExistente == null)
                 return NotFound();
 
-            notaExistente.NumeroNota = nota.NumeroNota;
-            notaExistente.DataEmissao = nota.DataEmissao;
-            notaExistente.Status = nota.Status;
-
-            _context.ItensNotaFiscal.RemoveRange(notaExistente.Itens);
-
-            foreach (var item in nota.Itens)
-            {
-                notaExistente.Itens.Add(new ItemNotaFiscal
-                {
-                    ProdutoId = item.ProdutoId,
-                    Quantidade = item.Quantidade,
-                    NotaFiscalId = notaExistente.Id
-                });
-            }
-
+            using var transaction = await _context.Database.BeginTransactionAsync();
             try
             {
+                var oldItems = notaExistente.Itens.ToDictionary(i => i.ProdutoId);
+                var newItems = nota.Itens.ToDictionary(i => i.ProdutoId);
+                var stockAdjustments = new Dictionary<int, int>(); // Key: ProdutoId, Value: Quantidade a ajustar (+ para repor, - para abater)
+
+                foreach (var oldItem in oldItems.Values)
+                {
+                    if (newItems.TryGetValue(oldItem.ProdutoId, out var newItem))
+                    {
+                        var difference = oldItem.Quantidade - newItem.Quantidade;
+                        if (difference != 0)
+                        {
+                            stockAdjustments[oldItem.ProdutoId] = difference;
+                        }
+                        newItems.Remove(oldItem.ProdutoId); // Remove da lista de novos para sabermos quais sobraram (os realmente novos)
+                    }
+                    else
+                    {
+                        stockAdjustments[oldItem.ProdutoId] = oldItem.Quantidade;
+                    }
+                }
+
+                foreach (var newItem in newItems.Values)
+                {
+                    stockAdjustments[newItem.ProdutoId] = -newItem.Quantidade;
+                }
+
+                foreach (var adjustment in stockAdjustments)
+                {
+                    var produtoId = adjustment.Key;
+                    var quantidade = adjustment.Value;
+
+                    if (quantidade == 0) continue;
+
+                    var endpoint = quantidade > 0 ? $"/api/produtos/{produtoId}/repor-estoque" : $"/api/produtos/{produtoId}/abater-estoque";
+                    var payload = Math.Abs(quantidade);
+
+                    try
+                    {
+                        var response = await _httpClient.PostAsJsonAsync(endpoint, payload);
+                        if (!response.IsSuccessStatusCode)
+                        {
+                            var erro = await response.Content.ReadAsStringAsync();
+                            await transaction.RollbackAsync();
+                            return BadRequest($"Erro ao ajustar o estoque do produto ID {produtoId}: {erro}");
+                        }
+                    }
+                    catch (HttpRequestException ex)
+                    {
+                        await transaction.RollbackAsync();
+                        return StatusCode(503, new { Message = "O Serviço de Estoque está indisponível. A nota não foi atualizada.", Error = ex.Message });
+                    }
+                }
+
+                notaExistente.NumeroNota = nota.NumeroNota;
+                notaExistente.DataEmissao = nota.DataEmissao;
+                notaExistente.Status = nota.Status;
+
+                _context.ItensNotaFiscal.RemoveRange(notaExistente.Itens);
+                await _context.SaveChangesAsync(); // Aplica a remoção
+
+                foreach (var item in nota.Itens)
+                {
+                    notaExistente.Itens.Add(new ItemNotaFiscal
+                    {
+                        ProdutoId = item.ProdutoId,
+                        Quantidade = item.Quantidade
+                    });
+                }
+
                 await _context.SaveChangesAsync();
+                await transaction.CommitAsync();
             }
-            catch (DbUpdateConcurrencyException)
+            catch (Exception ex)
             {
-                if (!await _context.NotasFiscais.AnyAsync(n => n.Id == id))
-                    return NotFound();
-
-                throw;
+                await transaction.RollbackAsync();
+                return StatusCode(500, new { Message = "Ocorreu um erro inesperado ao atualizar a nota.", Error = ex.Message });
             }
-
+            
             return NoContent();
         }
 
-        // POST: api/notafiscal/{id}/imprimir
         [HttpPost("{id:int}/imprimir")]
         public async Task<ActionResult<NotaFiscal>> ImprimirNota(int id)
         {
@@ -179,7 +220,6 @@ namespace BillingAPI.Controllers
             return Ok(nota);
         }
 
-        // DELETE: api/notafiscal/{id}
         [HttpDelete("{id:int}")]
         public async Task<IActionResult> DeleteNota(int id)
         {
@@ -190,17 +230,14 @@ namespace BillingAPI.Controllers
             if (notaParaExcluir == null)
                 return NotFound();
     
-            // Inicia a transação para garantir a consistência
             using var transaction = await _context.Database.BeginTransactionAsync();
     
             try
             {
-                // 1. Repor o estoque de cada item antes de excluir a nota
                 foreach (var item in notaParaExcluir.Itens)
                 {
                     try
                     {
-                        // Assumindo que existe um endpoint para repor o estoque na InventoryAPI
                         var response = await _httpClient.PostAsJsonAsync($"/api/produtos/{item.ProdutoId}/repor-estoque", item.Quantidade);
     
                         if (!response.IsSuccessStatusCode)
@@ -217,11 +254,9 @@ namespace BillingAPI.Controllers
                     }
                 }
     
-                // 2. Se tudo correu bem, excluir a nota e seus itens
                 _context.NotasFiscais.Remove(notaParaExcluir);
                 await _context.SaveChangesAsync();
     
-                // 3. Confirma a transação
                 await transaction.CommitAsync();
             }
             catch (Exception ex)

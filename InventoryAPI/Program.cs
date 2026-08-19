@@ -36,6 +36,13 @@ builder.Services.AddCors(options =>
 
 var app = builder.Build();
 
+// Garante que o banco de dados seja criado e as migrações aplicadas ao iniciar.
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<InventoryDbContext>();
+    db.Database.Migrate();
+}
+
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();

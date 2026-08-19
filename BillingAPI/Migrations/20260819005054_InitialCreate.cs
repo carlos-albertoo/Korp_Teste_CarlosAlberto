@@ -1,11 +1,12 @@
-﻿using Microsoft.EntityFrameworkCore.Migrations;
+﻿using System;
+using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
 namespace BillingAPI.Migrations
 {
     /// <inheritdoc />
-    public partial class InitialBillingSQLite : Migration
+    public partial class InitialCreate : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -16,6 +17,8 @@ namespace BillingAPI.Migrations
                 {
                     Id = table.Column<int>(type: "INTEGER", nullable: false)
                         .Annotation("Sqlite:Autoincrement", true),
+                    NumeroNota = table.Column<string>(type: "TEXT", maxLength: 50, nullable: false),
+                    DataEmissao = table.Column<DateTime>(type: "TEXT", nullable: false),
                     Status = table.Column<int>(type: "INTEGER", nullable: false)
                 },
                 constraints: table =>
@@ -30,7 +33,6 @@ namespace BillingAPI.Migrations
                     Id = table.Column<int>(type: "INTEGER", nullable: false)
                         .Annotation("Sqlite:Autoincrement", true),
                     NotaFiscalId = table.Column<int>(type: "INTEGER", nullable: false),
-                    NotaFiscalId1 = table.Column<int>(type: "INTEGER", nullable: true),
                     ProdutoId = table.Column<int>(type: "INTEGER", nullable: false),
                     Quantidade = table.Column<int>(type: "INTEGER", nullable: false)
                 },
@@ -43,22 +45,12 @@ namespace BillingAPI.Migrations
                         principalTable: "NotasFiscais",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "FK_ItensNotaFiscal_NotasFiscais_NotaFiscalId1",
-                        column: x => x.NotaFiscalId1,
-                        principalTable: "NotasFiscais",
-                        principalColumn: "Id");
                 });
 
             migrationBuilder.CreateIndex(
                 name: "IX_ItensNotaFiscal_NotaFiscalId",
                 table: "ItensNotaFiscal",
                 column: "NotaFiscalId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_ItensNotaFiscal_NotaFiscalId1",
-                table: "ItensNotaFiscal",
-                column: "NotaFiscalId1");
         }
 
         /// <inheritdoc />
