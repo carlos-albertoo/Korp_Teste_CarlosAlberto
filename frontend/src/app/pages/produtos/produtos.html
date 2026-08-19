@@ -67,10 +67,10 @@
 
     <div class="search-bar">
       <input
-        type="text"
-        [(ngModel)]="termoBusca"
+        type="text" 
         placeholder="Buscar produto por descrição ou código"
-        aria-label="Buscar produtos"
+        [(ngModel)]="termoBusca"
+        (ngModelChange)="aplicarFiltroProdutos()"
       />
       <button class="btn-search" type="button" (click)="buscarProdutos()">
         Buscar produtos
