@@ -240,7 +240,7 @@ namespace BillingAPI.Controllers
                     {
                         var response = await _httpClient.PostAsJsonAsync($"/api/produtos/{item.ProdutoId}/repor-estoque", item.Quantidade);
     
-                        if (!response.IsSuccessStatusCode)
+                        if (!response.IsSuccessStatusCode && response.StatusCode != System.Net.HttpStatusCode.NotFound)
                         {
                             var erro = await response.Content.ReadAsStringAsync();
                             await transaction.RollbackAsync();

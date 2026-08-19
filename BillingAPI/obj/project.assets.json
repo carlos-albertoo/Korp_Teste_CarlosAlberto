@@ -5898,19 +5898,19 @@
     ]
   },
   "packageFolders": {
-    "C:\\Users\\Carlos\\.nuget\\packages\\": {}
+    "C:\\Users\\AINFORMATICA\\.nuget\\packages\\": {}
   },
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\Carlos\\Desktop\\korp_ teste_16-08-26\\Korp_Teste_CarlosAlberto\\BillingAPI\\BillingAPI.csproj",
+      "projectUniqueName": "C:\\Users\\AINFORMATICA\\Desktop\\Aplicações para internet\\KORP\\Korp_Teste_CarlosAlberto\\BillingAPI\\BillingAPI.csproj",
       "projectName": "BillingAPI",
-      "projectPath": "C:\\Users\\Carlos\\Desktop\\korp_ teste_16-08-26\\Korp_Teste_CarlosAlberto\\BillingAPI\\BillingAPI.csproj",
-      "packagesPath": "C:\\Users\\Carlos\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\Carlos\\Desktop\\korp_ teste_16-08-26\\Korp_Teste_CarlosAlberto\\BillingAPI\\obj\\",
+      "projectPath": "C:\\Users\\AINFORMATICA\\Desktop\\Aplicações para internet\\KORP\\Korp_Teste_CarlosAlberto\\BillingAPI\\BillingAPI.csproj",
+      "packagesPath": "C:\\Users\\AINFORMATICA\\.nuget\\packages\\",
+      "outputPath": "C:\\Users\\AINFORMATICA\\Desktop\\Aplicações para internet\\KORP\\Korp_Teste_CarlosAlberto\\BillingAPI\\obj\\",
       "projectStyle": "PackageReference",
       "configFilePaths": [
-        "C:\\Users\\Carlos\\AppData\\Roaming\\NuGet\\NuGet.Config"
+        "C:\\Users\\AINFORMATICA\\AppData\\Roaming\\NuGet\\NuGet.Config"
       ],
       "originalTargetFrameworks": [
         "net9.0"
@@ -5990,7 +5990,7 @@
             "privateAssets": "all"
           }
         },
-        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.317/PortableRuntimeIdentifierGraph.json"
+        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.305/PortableRuntimeIdentifierGraph.json"
       }
     }
   }
