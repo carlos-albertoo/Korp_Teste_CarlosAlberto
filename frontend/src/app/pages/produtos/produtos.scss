@@ -6,25 +6,22 @@
 @import 'mixins';
 
 .produtos-container {
-  @include flex-start;
-  gap: $spacing-lg;
-  align-items: stretch;
-
-  @include mobile-only {
-    @include flex-col;
-  }
+  display: flex;
+  gap: 24px; 
+  max-width: 1400px; 
+  margin: 0 auto; 
+  padding: 24px; 
+  width: 100%;
+  box-sizing: border-box;
+  align-items: flex-start;
 }
 
 .form-section {
   @include card-elevated;
-  width: 30%;
+  flex: 3;
   display: flex;
   flex-direction: column;
   gap: $spacing-md;
-
-  @include mobile-only {
-    width: 100%;
-  }
 
   h2 {
     @include heading-3;
@@ -191,14 +188,11 @@
 
 .table-section {
   @include card-elevated;
-  width: 70%;
+  flex: 7;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: $spacing-md;
-
-  @include mobile-only {
-    width: 100%;
-  }
 
   h2 {
     @include heading-3;
@@ -378,6 +372,32 @@
     table th,
     table td {
       padding: $space-3;
+
+      
     }
   }
 }
+
+/* ========== RESPONSIVIDADE (MOBILE) ========== */
+@include mobile-only {
+  .produtos-container {
+    flex-direction: column; 
+    gap: $spacing-md;
+  }
+
+  .form-section,
+  .table-section {
+    flex: none; 
+    width: 100%; 
+  }
+
+  .table-wrapper {
+    font-size: $font-size-xs;
+
+    table th,
+    table td {
+      padding: $space-3;
+    }
+  }
+}
+
