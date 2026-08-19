@@ -115,7 +115,7 @@
               <td>{{ nota.numeroNota }}</td>
               <td>{{ nota.dataEmissao | date:'dd/MM/yy HH:mm'}}</td>
               <td>{{ statusNota(nota.status) }}</td>
-              <td>{{ nota.itens?.length || 0 }}</td>
+              <td>{{ nota.itens.length || 0 }}</td>
               <td class="actions-cell">
                 <button class="btn-action btn-edit" type="button" (click)="editarNota(nota)">Editar</button>
                 <button
@@ -277,7 +277,7 @@
     <div class="invoice-summary">
       <div class="summary-row">
         <span>Total de Itens:</span>
-        <strong>{{ notaSelecionadaParaImpressao.itens?.length || 0 }}</strong>
+        <strong>{{ notaSelecionadaParaImpressao.itens.length || 0 }}</strong>
       </div>
       <div class="summary-row">
         <span>Quantidade Total:</span>

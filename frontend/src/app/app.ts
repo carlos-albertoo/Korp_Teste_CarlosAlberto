@@ -12,7 +12,9 @@ import { CommonModule } from '@angular/common';
   styleUrl: './app.scss'
 })
 export class App {
-  title = 'frontend';
+  tituloPrincipal = 'Korp ERP';
+  subtituloSistema = '- Sistema de Notas Fiscais';
+  textoRodape = 'Projeto Técnico Korp ERP 2026';
   mobileMenuOpen = false;
 
   toggleMobileMenu(): void {

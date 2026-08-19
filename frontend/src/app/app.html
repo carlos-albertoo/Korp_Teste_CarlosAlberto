@@ -6,9 +6,9 @@
     <span></span>
   </button>
 
-  <span class="toolbar-title">
-    Korp ERP <span class="hide-mobile">&nbsp;- Sistema de Notas Fiscais</span>
-  </span>
+  <a routerLink="/produtos" class="toolbar-title">
+    {{ tituloPrincipal }} <span class="hide-mobile">&nbsp;{{ subtituloSistema }}</span>
+  </a>
   
   <span class="toolbar-spacer"></span>
   
@@ -29,5 +29,5 @@
 </main>
 
 <footer class="app-footer">
-  <p>Projeto Técnico Korp ERP 2026</p>
+  {{ textoRodape }}
 </footer>

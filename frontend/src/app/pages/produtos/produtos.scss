@@ -48,6 +48,10 @@
   align-items: center;
   gap: 12px;
   flex-wrap: wrap;
+
+  &:hover {
+    transform: translateY(-1px);
+  }
 }
 
 .search-bar {
@@ -157,6 +161,10 @@
   cursor: pointer;
   transition: all 0.2s ease;
   font-weight: 600;
+
+  &:hover {
+    transform: translateY(-1px);
+  }
 }
 
 .btn-submit {
