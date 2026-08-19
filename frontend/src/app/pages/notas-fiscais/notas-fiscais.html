@@ -14,12 +14,17 @@
       <h3>➕ Adicionar Itens</h3>
       <div class="add-items-form">
         <mat-form-field appearance="fill" class="product-select">
-          <mat-label>Selecione o Produto</mat-label>
-          <mat-select [(ngModel)]="produtoSelecionadoId">
-            <mat-option *ngFor="let p of produtos" [value]="p.id">
-              {{p.descricao}} (Saldo: {{p.saldo}})
+          <mat-label>Buscar Produto</mat-label>
+          <input type="text"
+                 placeholder="Digite para buscar..."
+                 matInput
+                 [formControl]="produtoCtrl"
+                 [matAutocomplete]="auto">
+          <mat-autocomplete #auto="matAutocomplete" [displayWith]="displayFn">
+            <mat-option *ngFor="let produto of produtosFiltrados | async" [value]="produto">
+              {{ produto.descricao }} (Saldo: {{produto.saldo}})
             </mat-option>
-          </mat-select>
+          </mat-autocomplete>
         </mat-form-field>
 
         <mat-form-field appearance="fill" class="quantity-input">
@@ -158,12 +163,17 @@
     <div class="add-items-section modal-body">
       <div class="add-items-form">
         <mat-form-field appearance="fill" class="product-select">
-          <mat-label>Selecione o Produto</mat-label>
-          <mat-select [(ngModel)]="produtoSelecionadoId">
-            <mat-option *ngFor="let p of produtos" [value]="p.id">
-              {{p.descricao}} (Saldo: {{p.saldo}})
+          <mat-label>Buscar Produto</mat-label>
+          <input type="text"
+                 placeholder="Digite para buscar..."
+                 matInput
+                 [formControl]="produtoCtrl"
+                 [matAutocomplete]="auto">
+          <mat-autocomplete #auto="matAutocomplete" [displayWith]="displayFn">
+            <mat-option *ngFor="let produto of produtosFiltrados | async" [value]="produto">
+              {{ produto.descricao }} (Saldo: {{produto.saldo}})
             </mat-option>
-          </mat-select>
+          </mat-autocomplete>
         </mat-form-field>
 
         <mat-form-field appearance="fill" class="quantity-input">

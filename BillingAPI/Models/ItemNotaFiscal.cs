@@ -16,7 +16,7 @@ namespace BillingAPI.Models
 
         [Required]
         [JsonPropertyName("produtoId")]
-        public int ProdutoId { get; set; } // Guarda o ID do produto que está no microsserviço de Estoque
+        public int ProdutoId { get; set; } 
 
         [Required]
         [JsonPropertyName("quantidade")]
